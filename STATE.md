@@ -120,6 +120,67 @@ SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/
 <sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
 ```
 
+### A4 — parse.py S3, S6–S9 + CLI + golden suite (2026-12-13)
+- `a/parse.py` (CLI `python -m a.parse --raw --manifest --out`, one process per PDF):
+  - **S2:** an inline `\d{6,8}/\d{4}/O/O` + `IDSP-NCDC` token pair is stripped even when it shares a line with table text. A row gets `office_line_stripped` only when a stripped word lies inside its band; header/footer lines above the table do not count.
+  - **S3:** `find_header` builds keyword-token extents around `Unique`, cut above the first UID below it. A mid-page header (late table under a current-week row) applies only below itself. `fit_model_to_rules` snaps the boundaries to the vertical cell borders. A garbled header (2026 wk33: a second "Unique ID.", no "Reporting") is renamed by position when the borders delimit 10 or 9 columns. Fallback: the spec's 1D gap clusterer, used when < 80 % of rows have a numeric Cases cell, and kept only if it raises that share.
+  - **S4, ruled row bands:** 2024 and some 2026 tables centre cell text vertically, so text sits above the UID. Bands use thin (≤ 2 pt) horizontal rules crossing ≥ 80 % of the column centres. Cell-shading rects are a line tall and excluded: in banded tables their edges line up like a rule (found on Wk 49 2025 p12). Without rules, bands fall back to UID top − 2 pt.
+  - **S4, page breaks:** a row's text that continues on the next page is appended to it, including `other`-classified pages such as Wk 3 2026 p14 (Nipah comments). It is accepted only if the continued text starts within 6 pt under a table rule, so a trailing "COVID-19 STATUS" page is not appended.
+  - **S5:**
+    - `J&K`/`A&N`/`A & N Islands`/`D&NH`/`DNH & DD`/`Orissa` alias map. Exact matching is insensitive to case, spacing and `&`.
+    - **2-digit years** (`03-01-24`): 2024 Date of Reporting uses them. The A3 test case `21.10.25` (expected unparsed) became `21.10.23` (outside the window). The Comments column is still never read.
+    - Char-wrapped words are re-joined (`Malappura`+`m`).
+    - The late table has no Reporting column, so `date_reported` is null with no flag.
+  - **S6:**
+    - The late heading is matched by text (≤ 12 words). The 2024–25 wording `OUTBREAKS OF PREVIOUS WEEKS REPORTED LATE` spans only 40–59 % of the page, so the spec's > 50 % width rule missed it. The current-week heading keeps the width rule.
+    - `FOLLOW UP DISEASE OUTBREAKS OF PREVIOUS WEEKS` (2024) rows are emitted as `late_reported` + `section_ambiguous` (flagged, kept).
+    - A row before any heading becomes `current_week` + `section_ambiguous`.
+  - **S7:** `resolve_week`: the manifest cover range is authoritative (ISO week of the index label as fallback). `combined_bulletin` iff first ≠ last.
+  - **S8:** `extract_header`, variants `States/UT's`, `States-UT's`, `other`, `absent`.
+  - **S9:**
+    - `emit_row`: interval, `interval_negative`/`interval_gt_60d`, `quality` from the schema BLOCKING set, `page_anchor`, `row_id = sha256(pdf_sha256+page+uid_raw)[:16]`.
+    - `week_header_row`: listed counts use every row with a resolved state.
+- `tests/unit/test_parse_a4.py` (59 new), `tests/golden/test_golden_pages.py` (32), `tests/golden/README.md`. Spec amendments are logged inline in `a/PARSE_SPEC.md` (marked "A4").
+- Golden checks:
+  - **All 6 PDFs:** schema-valid; rows = UID-prefixed tokens in the PDF text layer; no stamp/footer/COVID text in cells.
+  - **Wk 49 2025:** wk 49/49, not combined; Raichur `05/12/2 025` → 2025-12-05.
+  - **Wk 7 2026:** every UID week segment is `7`, so it is not combined (the A3 open risk is closed).
+  - **Wk 26 2025:** `…/11 15` and `…/110 9` are repaired; the 6 `0R/` rows are kept and flagged; the mid-page late header is detected.
+  - **Wk 2 2026:** serials 30–55 complete.
+  - **Wk 3 2026:** `AP/PAP` → Arunachal Pradesh. Nipah: 2/1, 2026-01-13 → 2026-01-14, comments complete from p14. Header 13/1.
+  - **Kurnool:** `AP/KUR/2025/38/1735` p3, 203 d, `interval_gt_60d`, flagged.
+- Source quirks found (kept as printed): Kurnool Wk 38 2025 prints serial 1763 twice (1764 absent). Wk 2 2026 `KL/KOZ/2026/2/43` Cases = `1 (Clade I)` → `cases_unparsed`.
+
+Pass command `make test-golden && make test-unit`, real stdout:
+```
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/golden -q
+................................                                         [100%]
+32 passed in 21.94s
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/unit -q
+........................................................................ [ 48%]
+........................................................................ [ 96%]
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+<frozen importlib._bootstrap>:491
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+<frozen importlib._bootstrap>:491
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470
+  /Users/macvxace/silentstates/.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470: DeprecationWarning: 'typing.ByteString' and 'collections.abc.ByteString' are deprecated and slated for removal in Python 3.17
+    ByteString = typing.ByteString
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+149 passed, 6 warnings in 1.27s
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+```
+
 ## Next
 - **A4** (60m): `a/parse.py` S3 (column model), S6–S9 + CLI, `tests/golden/` → `make test-golden` 5/5 + Kurnool flagged. First, `/clear`.
 - Lane B: label the same 10 IRR pages blind → `zainab_irr.csv` (same columns); 15 held-out → `k1_rows.csv`.

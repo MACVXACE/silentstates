@@ -195,7 +195,7 @@ def test_s5_repair_date_split_2026_example():
     ["22-12-2025"],   # > week_end + 14 d
     ["26-10-2024"],   # < week_start - 400 d
     ["31-02-2025"],   # not a calendar date
-    ["21.10.25"],     # two-digit year (Comments-style lab date)
+    ["21.10.23"],     # two-digit year outside the window (A4: 2-digit years parse, e.g. 2024 "03-01-24")
     ["Under", "Control"],
     [],
 ])

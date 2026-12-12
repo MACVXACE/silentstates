@@ -115,7 +115,8 @@ HEADER_KEYWORDS = {"unique": "uid", "id": "uid", "district": "district", "illnes
                    "cases": "cases", "deaths": "deaths", "start": "start", "outbreak": "start",
                    "reporting": "reporting", "current": "status", "status": "status",
                    "action": "comments", "taken": "comments"}
-HEADER_PREFIXES = (("state", "state"), ("disease", "disease"), ("comments", "comments"))
+HEADER_PREFIXES = (("state", "state"), ("disease", "disease"), ("comments", "comments"),
+                   ("death", "deaths"))  # 2025 wk 21 wraps "Death" + "s"
 HEADER_HALF_HEIGHT = 20.0   # pt; the header row's lines lie within this of the "Unique" token
 HEADER_MIN_COLUMNS = 7
 CASES_NUMERIC_MIN = 0.80
@@ -193,14 +194,15 @@ def fit_model_to_rules(model, rule_xs):
     Sane header (UID column leftmost) with as many columns as the borders delimit: boundaries become the
     interior borders. Otherwise, if the borders delimit 10 (or 9, the late table) columns, the header's labels
     are unreliable (2026 wk 33 prints a second "Unique ID." and no "Reporting"): columns are named by position
-    and `repaired` is set. Otherwise the sane header is kept as is, and a garbled one is rejected (None).
+    and `repaired` is set; likewise when a sane header found fewer labels than the borders delimit.
+    Otherwise the sane header is kept as is, and a garbled one is rejected (None).
     """
     sane = model["columns"][0] == "uid"
     n = len(rule_xs) - 1
     interior = list(rule_xs[1:-1])
     if sane and n == len(model["columns"]):
         return dict(model, bounds=interior)
-    if not sane and n in (len(COLUMNS), len(COLUMNS) - 1):
+    if n in (len(COLUMNS), len(COLUMNS) - 1):  # header garbled, or a label it lacks (e.g. wrapped "Death"+"s")
         cols = COLUMNS if n == len(COLUMNS) else [c for c in COLUMNS if c != "reporting"]
         return dict(model, columns=list(cols), bounds=interior, repaired=True)
     return model if sane else None
@@ -236,10 +238,11 @@ def column_probes(bounds):
 # ---------------- S4 UID anchoring ----------------
 
 UID_RE = re.compile(r"^[A-Z]{2}/[A-Z]{2,4}/20\d{2}/(\d{1,2}/)?\d{1,5}$")
-# Looser than UID_RE so malformed UIDs still anchor a (flagged) row, e.g. Wk 26 2025 prints
-# Odisha as "0R/..." (zero-R). Letters in segment 2 + a year segment starting "2" keep dates
-# and prose ("TB/HIV/AIDS") out.
-UID_PREFIX_RE = re.compile(r"^[A-Z0-9]{2}/[A-Z]{2,4}/2")
+# Looser than UID_RE so malformed UIDs still anchor a (flagged) row instead of merging into the row above.
+# Corpus typos: "0R/..." (zero-R, Wk 26 2025), "AP/PAP/2O26/...", "KL/K0T/2026/8/263", "MP/RAI2025/34/1569"
+# (missing slash), "MH/NAS/20265/22/880" (5-digit year), "WB/ALI/205/40/1845". The "/" required after the
+# year segment keeps dd/mm/yyyy dates out; prose ("TB/HIV/AIDS") has no year segment.
+UID_PREFIX_RE = re.compile(r"^[A-Z0-9]{2}/[A-Z0-9]{2,4}/?2[0-9O]{2,4}/")
 UID_SPLIT_TAIL_RE = re.compile(r"^\d{1,3}$")
 
 
@@ -356,7 +359,7 @@ def assign_columns(words, bounds):
 
 # ---------------- S5 cell repair ----------------
 
-DATE_RE = re.compile(r"^(\d{2})([-/.])(\d{2})([-/.])(\d{4}|\d{2})$")  # A4: 2024 writes "03-01-24"
+DATE_RE = re.compile(r"^(\d{1,2})([-/.])(\d{1,2})([-/.])(\d{4}|\d{2})$")  # A4/A5: "03-01-24", "3/9/2026"
 WINDOW_BEFORE, WINDOW_AFTER = timedelta(days=400), timedelta(days=14)
 STATE_FUZZY_MIN = 90
 
@@ -395,6 +398,8 @@ STATE_ALIASES = {_state_key(k): v for k, v in {
     "J&K": "Jammu and Kashmir",
     "A&N": "Andaman and Nicobar Islands", "A & N Islands": "Andaman and Nicobar Islands",
     "D&NH": DNHDD, "DNH & DD": DNHDD,
+    # A5 corpus measurement: 2024-25 print "D&N Haveli"; the 2019-merged UT also appears under its old names
+    "D&N Haveli": DNHDD, "Dadra & Nagar Haveli": DNHDD, "Daman & Diu": DNHDD,
     "Orissa": "Odisha",
 }.items()}
 
@@ -407,6 +412,8 @@ def resolve_state(tokens):
     """
     name = " ".join(" ".join(tokens).split())
     key = _state_key(name)
+    if key.startswith("the") and key[3:] in JURISDICTION_KEYS:  # 2026: "The Dadra And Nagar Haveli ..."
+        key = key[3:]
     if key in JURISDICTION_KEYS:
         return JURISDICTION_KEYS[key], []
     if key in STATE_ALIASES:
@@ -737,8 +744,9 @@ def layout_page(words, h_edges, width, height, model, v_spans=()):
         start, end = r["band"]
         r["office"] = any(start <= _centre_y(x) < end for x in dropped)
     out["rows"] = rows
-    # continuation zone: above the first row / first rule / first wide line / this page's header
-    stoppers = [height] + wide_tops + [t for t, _ in headings] + [split]
+    # continuation zone: above the first row / first rule / heading / this page's header. A wide line stops it
+    # only on unruled pages: on ruled pages a row split mid-row continues with a full-width line.
+    stoppers = [height] + (wide_tops if not first_rules else []) + [t for t, _ in headings] + [split]
     if first_rows:
         stoppers.append(first_rows[0]["band"][0])
     elif upper:

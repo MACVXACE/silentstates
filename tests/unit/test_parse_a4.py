@@ -134,6 +134,17 @@ def test_s4_row_bands_ruled_falls_back_to_uid_tops_without_rules():
     assert P.row_bands_ruled(anchors, rules=[], page_bottom=595) == [(98.0, 178.0), (178.0, 595)]
 
 
+def test_page_break_continuation_with_full_width_line_on_ruled_page():
+    # A row split mid-row: its second line (state tail, both date years, status) opens the next page
+    model = {"columns": ["uid", "state", "start", "comments"], "bounds": [140, 300, 600], "top": 0, "bottom": 0}
+    words = [w("arh", 49.5, 168, 185), w("2026", 49.5, 462, 485), w("Sub-District", 49.5, 647, 700),
+             w("Surguja.", 62.0, 647, 690), w("AS/KOK/2026/36/1", 300.0, 20, 110)]
+    edges = [edge(47.5), edge(288.4)]
+    lay = P.layout_page(words, edges, width=842, height=595, model=model)
+    assert lay["continuation"]["cells"]["state"] == ["arh"]
+    assert lay["continuation"]["cells"]["comments"] == ["Sub-District", "Surguja."]
+
+
 def test_s4_row_bands_capped_at_section_heading():
     anchors = [{"top": 100.0}]
     assert P.row_bands_ruled(anchors, rules=[], page_bottom=595, caps=[300.0, 50.0]) == [(98.0, 300.0)]
@@ -150,6 +161,9 @@ def test_s4_row_bands_capped_at_section_heading():
     (["DNH", "&", "DD"], "Dadra and Nagar Haveli and Daman and Diu"),
     (["Orissa"], "Odisha"),
     (["Chhattisgar", "h"], "Chhattisgarh"),  # wrapped cell: spacing-insensitive exact match
+    (["D&N", "Haveli"], "Dadra and Nagar Haveli and Daman and Diu"),                  # 2024-25
+    (["The", "Dadra", "And", "Nagar", "Haveli", "And", "Daman", "And", "Diu"],
+     "Dadra and Nagar Haveli and Daman and Diu"),                                      # 2026
 ])
 def test_s5_alias_map_before_fuzzy(tokens, state):
     assert P.resolve_state(tokens) == (state, [])
@@ -161,6 +175,12 @@ def test_s5_alias_map_before_fuzzy(tokens, state):
 ])
 def test_s5_two_digit_year(tokens, iso, flags):
     assert P.repair_date(tokens, date(2024, 1, 1), date(2024, 1, 7)) == (iso, " ".join(tokens), flags)
+
+
+@pytest.mark.parametrize("tokens,iso", [(["3/9/2026"], "2026-09-03"), (["31-8-2026"], "2026-08-31")])
+def test_s5_single_digit_day_or_month(tokens, iso):
+    # 2026 wk 33/36 write Date of Start / Reporting as d/m/yyyy
+    assert P.repair_date(tokens, date(2026, 8, 31), date(2026, 9, 6))[0] == iso
 
 
 def test_s5_two_digit_year_outside_window_unparsed():
@@ -373,6 +393,29 @@ def test_s3_fit_model_keeps_sane_header_when_borders_disagree():
     assert P.fit_model_to_rules(model, [20, 150, 200, 310, 400]) == model
 
 
+def test_s3_fit_model_borders_supply_a_label_the_header_lacks():
+    # 2025 wk 21: "Death"+"s" wrapped, so the header has 9 labels but the borders delimit 10 columns
+    nine = {"columns": [c for c in P.COLUMNS if c != "deaths"], "bounds": list(range(100, 900, 100)), "top": 0, "bottom": 9}
+    rules = [39.5, 147.3, 211.0, 281.9, 345.6, 381.1, 409.5, 473.2, 537.1, 613.6, 802.3]
+    fitted = P.fit_model_to_rules(nine, rules)
+    assert fitted["columns"] == P.COLUMNS and fitted["bounds"] == rules[1:-1]
+
+
+def test_s3_wrapped_deaths_label():
+    assert P.header_column("Death") == "deaths"
+
+
 def test_s3_fit_model_rejects_garbled_header_without_borders():
     garbled = {"columns": ["state", "uid", "cases"], "bounds": [160, 300], "top": 50, "bottom": 80}
     assert P.fit_model_to_rules(garbled, []) is None
+
+
+@pytest.mark.parametrize("tok", ["KL/K0T/2026/8/263", "MP/RAI2025/34/1569", "0R/BHA/2025/26/1164", "WB/ALI/205/40/1845", "MH/NAS/20265/22/880"])
+def test_s4_malformed_uid_shapes_anchor_as_unparsed(tok):
+    anchors = P.anchor_uids([w(tok, 100)])
+    assert len(anchors) == 1 and anchors[0]["uid"] is None and anchors[0]["flags"] == ["uid_unparsed"]
+
+
+@pytest.mark.parametrize("tok", ["12/05/2025", "TB/HIV/AIDS", "2445120252000013-O", "1/2"])
+def test_s4_non_uid_tokens_never_anchor(tok):
+    assert P.anchor_uids([w(tok, 100)]) == []

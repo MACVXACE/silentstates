@@ -181,16 +181,59 @@ SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/
 <sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
 ```
 
+### A5 — full 145-bulletin parse + schema validation (2026-12-13)
+- Outputs committed: `outputs/outbreaks.csv` (7006 rows, 7.9 MB) and `outputs/week_headers.csv` (145 rows). `make verify-offline` needs them on a fresh clone. They contain rows from held-out PDFs (pipeline output). Lane A never printed those rows: every row-level inspection in A5 excluded the 15 holdout bulletins (whole PDFs), and only counts were looked at.
+- **Headline numbers:** rows_total **7006**, rows_clean **6902**, flagged **104 (1.5 %)**, current_week 6236 / late_reported 770, headers extracted **145/145 (100 %)**, all `consistent`. Runtime about 2 min on 4+ cores.
+- **No-drop check** (scratch script, not committed): per bulletin, parsed rows = UID-prefixed tokens in pdfplumber's text layer. Result: **7006 = 7006, 0 of 145 bulletins mismatched**.
+- **Aggregate cell checks:** 0 empty district/disease/status/action_text/date_start_raw. 0 districts containing digits. 0 late rows with a date_reported. 0 current rows missing date_reported without `date_unparsed`. 34 of 36 jurisdictions appear.
+- **Corpus-driven fixes found in A5** (all with unit tests):
+  - Late heading. The 2024–25 wording `OUTBREAKS OF PREVIOUS WEEKS REPORTED LATE` spans < 50 % of the page and was missed in 58 bulletins. late_reported went from 437 to 770, and the late section is now found in 140/145 bulletins. The other 5 have no late heading in their text.
+  - 2026 wk33's garbled header is repaired from the cell borders (`headers_repaired_by_borders=1`).
+  - 2025 wk21's wrapped `Death`+`s` label: the borders supply the missing column (`deaths_unparsed` went from 37 to 0).
+  - `D&N Haveli` and `The Dadra And … Diu` aliases.
+  - d/m/yyyy dates (2026 wk33/36).
+  - A row split mid-row by a page break now continues even when its first line is full-width.
+  - Malformed UIDs (`KL/K0T/…`, `MP/RAI2025/…`, `MH/NAS/20265/…`) now anchor as `uid_unparsed` instead of merging into the row above.
+- **Remaining flags:**
+  - `date_unparsed` 37: **35 are in one held-out bulletin (2026 wk41), not inspected by rule.** 1 is in another holdout bulletin, and 1 is the merged row below.
+  - `interval_negative` 25 and `interval_gt_60d` 15: spot-checked non-holdout rows. They are source values, e.g. 1-day start-after-report and dd/mm transpositions such as `23-01-2024` → `24-11-2024`. Kept and flagged.
+  - `uid_unparsed` 19: source typos.
+  - `cases_unparsed` 3: Mpox `1 (Clade I)` in the Cases column.
+  - `section_ambiguous` 4: follow-up rows, 2024.
+  - `state_unresolved` 2: one is the merged row below; one is in a holdout bulletin, not inspected.
+
+Pass command `make parse && make check-schema`, real stdout:
+```
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m a.parse --raw data/raw --manifest data/manifest.csv --out outputs
+parse: 145 bulletins, 3314 pages (table 2957, chart 0, other 212, header 145)
+rows_total=7006 rows_clean=6902 rows_flagged=104 pct_flagged=1.5%
+sections: current_week=6236, late_reported=770
+flags: date_split_repaired=2107, office_line_stripped=707, date_format_slash=236, uid_split_repaired=234, date_unparsed=37, interval_negative=25, uid_unparsed=19, interval_gt_60d=15, uid_missing_week_segment=10, section_ambiguous=4, cases_unparsed=3, state_unresolved=2
+headers: present 145/145 (100.0%); consistency consistent=145
+layout: headers=288, headers_repaired_by_borders=1, headers_rejected=0, pages_ruled=2956, pages_unruled=0, pages_refit=0, pages_refit_rejected=3, pages_without_column_model=0, continuations=721, late_heading_found=140, rows_late_without_reporting_col=770
+wrote outputs/outbreaks.csv (7006 rows), outputs/week_headers.csv (145 rows); duplicate row_ids=0
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 scripts/check_schema.py --schema schema.json --outputs outputs
+  OK   outbreaks.csv: 7006 rows vs #/$defs/outbreak, 0 errors
+  OK   week_headers.csv: 145 rows vs #/$defs/week_header, 0 errors
+check-schema: 0 errors
+```
+
 ## Next
-- **A4** (60m): `a/parse.py` S3 (column model), S6–S9 + CLI, `tests/golden/` → `make test-golden` 5/5 + Kurnool flagged. First, `/clear`.
-- Lane B: label the same 10 IRR pages blind → `zainab_irr.csv` (same columns); 15 held-out → `k1_rows.csv`.
+- **STOP for `/clear`, then Gate 2: A6 → A7 → A8.**
+- **A6** (35m): `a/matrix.py` → `filing_matrix.csv`, `errata.csv`, `interval_outliers.csv`. Decide the follow-up and `section_ambiguous` handling (see risks) and the schema mapping for errata/outliers.
+- A7 `a/demo.py` + `numbers.json` stub; A8 `make verify-offline` on a fresh clone in /tmp (`make test-golden` skips there: no raw PDFs).
+- Lane B: label the same 10 IRR pages blind → `zainab_irr.csv`; 15 held-out → `k1_rows.csv`. **→ Zainab:** the late-section table has **no Date of Reporting column**, so `date_reported` is null for every late_reported row. Label it blank for those rows. Do not infer it.
 
 ## Open risks
-- ~~`schema.json` / `eval/PREREG.md` untracked~~: resolved, both committed in P3.
-- ~~P0, schema vs corpus (Drive-hosted bulletins)~~: resolved by P3 decision 1 (schema patterns widened before first commit; all 145 bulletins kept).
-- Combined bulletins: Wk 49 2025 is resolved as a leftover-heading edge case (P3 decision 2). Wk 7 2026 is still unconfirmed: hand-check its UID week segments in A4. `demo/SCRIPT.md` 0:12 is pending Lane B.
+- **2026 wk41 (held-out bulletin): 35 rows `date_unparsed`.** No non-holdout bulletin shows this pattern, and the PDF may not be opened before freeze, so the cause is unknown. It may cost K1 date fields on holdout row `2026 wk41 p5 k1`. Fix only after `v1.0-freeze` (scored as a second, labelled score, PREREG §0).
+- **Merged row (2025 wk20 p5, Gujarat/Mahesana):** its UID cell prints `2445120252000013-O`, which has no UID shape, so it merges into `GJ/KHE/2025/20/831` (flagged `state_unresolved` + `date_unparsed`, so out of headline). One outbreak is missing as its own row. Band-based anchoring would fix it; deferred (1 row).
+- **Follow-up section (2024, "FOLLOW UP DISEASE OUTBREAKS OF PREVIOUS WEEKS", 4 rows):** emitted as `late_reported` + `section_ambiguous` (flagged), because the schema has no follow-up section. A6 must decide whether these count toward `late_only` matrix cells. Recommendation: exclude `section_ambiguous` rows from the matrix and list them in errata.
+- **Late rows have `date_reported = null` with no flag:** the column is absent from the source, not unparsed. K4 uses current_week only, so it is unaffected. K4b counts sections only.
+- `office_line_stripped` (707) is set on a row whose band contains a stripped stamp/footer. In 2026 the File No. footer falls inside the last row's band on most pages, so the flag is noisy. It is non-blocking.
+- 3 pages `pages_refit_rejected`: the gap-clusterer fallback could not improve them; the border/header model was kept. Their rows are counted in the 0-mismatch check.
 - `errata.csv` and `interval_outliers.csv` have no schema def mapping yet, so check-schema SKIPs them. Decide in A6.
-- `0R/…` UID typo (Wk 26 2025, 6 Odisha rows) is currently `uid_unparsed` → `flagged`, so those rows are out of headline numbers. Auto-repairing `0R`→`OR` would need a new flag value (schema enum change). That decision needs both lanes. State still comes from the State column, so the matrix can count them if A6 uses all rows.
-- S2 strips whole lines only. If an e-office stamp shares a y-band with table cells, the line won't match. Check golden Wk 2 2026 in A4.
-- `resolve_state` has only exact + ratio ≥ 90. Variants like `Jammu & Kashmir`, `J&K`, `Dadra…` may come out `state_unresolved`. Measure the rate in A5 before adding aliases.
-- S0 `table` needs all 7 header tokens or a UID-prefixed token. A header-only continuation page is fine (it has UIDs). Confirm there are no false `other` pages in A4.
+- `0R/…` (6 Odisha rows) and other UID typos stay `uid_unparsed` → flagged. The state comes from the State column, so A6 can count them if the matrix uses all rows. A `0R`→`OR` auto-repair would need a schema enum change (both lanes).
+- ~~Wk 7 2026 combined?~~ Resolved in A4: every UID week segment is 7. ~~Inline stamp lines~~: handled in A4 S2. ~~State variants~~: measured in A5 (2 unresolved, both explained). ~~False `other` pages~~: continuation pages are `other` by design and their text is appended.
+- `tests/golden` and the per-page facts in `tests/golden/README.md` were read by the agent from the PDF text layer. P1's human hand-check (late heading, Kurnool page, Wk 3 2026 header numbers) is still Varun's to confirm.
+
+**Schema version:** 1.2.1 (unchanged; no schema edits in A4/A5).

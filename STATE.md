@@ -19,10 +19,51 @@ SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/
 8 passed in 1.20s
 ```
 
+### A2 — Corpus fetcher & manifest (2026-12-13)
+- `a/fetch.py`. If `data/manifest.csv` exists it is the **frozen corpus**: only the files it lists are fetched (cached files are skipped), and `--verify` fails on any sha256 mismatch without rewriting the manifest. If there is no manifest, or `--refresh` is given, it scrapes the IDSP index; existing rows are never changed. Politeness: 1.5 s between downloads, 3 retries with backoff, 60 s timeout. Downloads go to a `.part` file, then rename.
+- The year comes from the index table's YEAR row, never from link titles (the 2026 "4th" link's title says "4th week of 2025").
+- **Week metadata:** taken from the cover-page date range, e.g. `(1st December 2025 to 7th December 2025)`. IDSP weeks run Mon–Sun and match ISO weeks, so `epi_week_first`/`epi_week_last` are the ISO weeks of the range, and a two-week range would produce first < last. If no range parses, the week falls back to the index label and `week_source=index_label`.
+- Manifest columns: `bulletin_year, epi_week_first, epi_week_last, week_source, index_year, index_week, cover_range, host (idsp|gdrive), url, file, sha256, bytes, pages`.
+- Template: `717_assessment_tool_v2.docx` from `https://717alliance.org/wp-content/uploads/2024/03/717_Assessment-Tool.docx`. It is validated as a zip containing the "7-1-7 Assessment Tool" title and a footer `v.2 12/2024`. Any failure only prints a WARNING. sha256 `65a874478fbc17b026e4bdf157346436a36dda8d620a66a1e74d011f3ad7221d`. It is gitignored (licence unverified).
+- Tests: `tests/unit/test_fetch.py` (6): index parsing, ordinal labels, cover range, single/combined/year-boundary weeks, Drive ids.
+
+Corpus: 145 bulletins = 2024: 52 (1 IDSP-hosted + 51 Google Drive), 2025: 52 (39 IDSP + 13 Drive, wk1–13), 2026: 41 (IDSP, wk1–41). 139 weeks come from the cover range. 6 fall back to the index label because of typos in the source: 2024 wk16 "21sth April", wk32–35 "August July 2024", and 2026 wk22, whose range text is split across lines. In each case the index label matches the PDF's own "reported in the Nth week" heading. No cover/index disagreements. No duplicate content. **No combined bulletins found** (see risks).
+
+First run `make fetch` (fresh download), real stdout:
+```
+python3 -m a.fetch --manifest data/manifest.csv --out data/raw --verify
+index: 145 links for 2024-2026
+  ... 25/145
+  ... 50/145
+  ... 75/145
+  ... 100/145
+  ... 125/145
+pdfs: 145 ok (0 cached), 0 failed, 0 sha256 mismatches
+template: data/raw/717_assessment_tool_v2.docx OK (v.2) sha256=65a874478fbc17b026e4bdf157346436a36dda8d620a66a1e74d011f3ad7221d bytes=101153
+manifest: data/manifest.csv (145 rows)
+```
+Pass command `make fetch && [ $(wc -l < data/manifest.csv) -ge 140 ] && ls data/raw/717_assessment_tool_v2.docx && wc -l data/manifest.csv` (second run: manifest-pinned, sha-verified), real stdout:
+```
+python3 -m a.fetch --manifest data/manifest.csv --out data/raw --verify
+  ... 25/145
+  ... 50/145
+  ... 75/145
+  ... 100/145
+  ... 125/145
+pdfs: 145 ok (145 cached), 0 failed, 0 sha256 mismatches
+template: data/raw/717_assessment_tool_v2.docx OK (v.2) sha256=65a874478fbc17b026e4bdf157346436a36dda8d620a66a1e74d011f3ad7221d bytes=101153
+manifest: data/manifest.csv (145 rows)
+data/raw/717_assessment_tool_v2.docx
+     146 data/manifest.csv
+```
+`make test-unit`: `14 passed, 6 warnings in 1.21s` (the warnings are pymupdf/SWIG DeprecationWarnings).
+
 ## Next
-- A2: `a/fetch.py` → `data/manifest.csv` + `data/raw/` (PDFs + 7-1-7 template).
-- Then STOP for P3 (`ground_truth/SPLIT.md` + `ground_truth/varun_irr.csv`). `a/parse.py` must not exist before P3 is committed.
+- **STOP: P3 (Varun, by hand).** Commit `eval/PREREG.md`, `schema.json`, `ground_truth/SPLIT.md` (seeded draw from `data/manifest.csv` + sha256 of the draw), then `ground_truth/varun_irr.csv`. Resolve the provenance-URL risk below before the draw.
+- Then A3. `a/parse.py` (`ground_truth/SPLIT.md` + `ground_truth/varun_irr.csv`). `a/parse.py` must not exist before P3 is committed.
 
 ## Open risks
 - `schema.json` and `eval/PREREG.md` are untracked and get committed in P3. Until then, `make check-schema` fails on a fresh clone because `schema.json` is missing.
+- **P0, schema vs corpus:** `provenance.pdf_url` and `page_anchor` must match `^https://idsp\.mohfw\.gov\.in/`, but 64/145 bulletins are hosted on Google Drive (2024 wk1–3 and wk5–52; 2025 wk1–13). Rows parsed from them cannot pass check-schema. An additive optional field cannot relax a required pattern, so the fix is either (a) restricting the corpus/SPLIT frame to the 81 IDSP-hosted bulletins, or (b) a breaking schema change signed by both lane owners. Decide before SPLIT.md is drawn.
+- **Combined bulletins not confirmed:** PARSE_SPEC golden pages 1–2 call `…/86962910081768972316.pdf` (2025 wk49) and `…/97147592791774331421.pdf` (2026 wk7) "combined". Their cover ranges are single weeks (1–7 Dec 2025; 9–15 Feb 2026). The 2025 wk49 file's page-2 heading says "reported in the 48th week 2025" while its page 1, map and range say 49th, which looks like a stale heading. The 2026 wk7 file has no 6th-week label on pages 1–2. Hand-check in P1/A4 (UID week segments) before S7 and before SCRIPT.md says "two weeks glued into one file".
 - `errata.csv` and `interval_outliers.csv` have no schema def mapping yet, so check-schema SKIPs them. Decide in A6.

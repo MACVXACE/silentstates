@@ -33,7 +33,8 @@ Goal: beat `extract_tables()` by anchoring on UIDs and words, not ruling lines. 
   ```
 
 **S4 — Row anchoring on UID**
-- Anchor regex, in column 0 only: `^[A-Z]{2}/[A-Z]{2,4}/20(24|25|26)/(\d{1,2}/)?\d{1,5}$`.
+- Anchor regex, in column 0 only: `^[A-Z]{2}/[A-Z]{2,4}/20\d{2}/(\d{1,2}/)?\d{1,5}$` (A3: any 20xx year, because late-reported rows carry 2023 UIDs).
+- **Malformed UIDs are kept, not dropped (A3):** a column-0 token matching `^[A-Z0-9]{2}/[A-Z]{2,4}/2` that still fails the anchor regex (after split repair) anchors a row with `uid = null` + `uid_unparsed`. Corpus case: Wk 26 2025 prints Odisha as `0R/…` (zero-R), 6 rows. S0 uses the same prefix, so such pages still classify as `table`.
 - The week segment is optional. When it's missing (Kerala), set `uid_missing_week_segment`.
 - **Split repair:** if a column-0 token matches the UID prefix with trailing digits, and the next column-0 token in the same row band is `^\d{1,3}$`, concatenate them.
   - `AS/LAK/2025/26/11` + `15` → `AS/LAK/2025/26/1115`

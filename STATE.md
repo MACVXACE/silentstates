@@ -78,13 +78,58 @@ Re-run: `ground_truth/SPLIT.md exists; not overwritten; reproduced draw is IDENT
 `make check-schema`: `check-schema: schema v1.2.1 OK; outputs/ has no artifacts; 0 errors`. `make test-unit`: `17 passed, 6 warnings in 1.09s`.
 `git log --oneline -- a/parse.py`: (empty); `a/parse.py` does not exist.
 
+### P3 — IRR labels (2026-12-13)
+- `ground_truth/varun_irr.csv` committed (081aa0c, 7b2230c, a9b6859). Checked before A3: tracked and clean, 10 rows, every field filled except `n_human` (blank by the SPLIT wrap rule). Values were not printed.
+
+### A3 — parse.py pure stages S0–S2, S4–S5 (2026-12-13)
+- `a/parse.py` (no CLI yet; A4):
+  - S0 `classify(text, chars, page_number)` → header/chart/table/other. Header = page 1 + `Reporting Status of States[-/]UT`. Chart = >30% non-upright chars. Table = all 7 header tokens, or ≥1 UID-prefixed token.
+  - S1 `keep_upright`, `page_words`.
+  - S2 `is_noise_line`, `group_lines` (3 pt top tolerance), `strip_noise` → (words, `office_line_stripped`). Strips the e-office stamp, File No./Computer No., `N | Page` + `N | Pa ge` footers, and the NCDC address block (3 lines, verified on golden PDFs).
+  - S4 `parse_uid`, `anchor_uids` (split repair; `uid_raw` keeps the fragments space-separated, e.g. `AS/LAK/2025/26/11 15`), `row_bands`, `assign_columns` (bisect on x-centre).
+  - S5 `repair_date`, `parse_count`, `resolve_state` (exact, then rapidfuzz `ratio` ≥ 90 on the 36-name enum from schema.json), `repair_cells` (dates from `start`/`reporting` only, never `comments`; flags de-duplicated).
+- **Spec amendments (`a/PARSE_SPEC.md` S4):**
+  - The UID regex year is `20\d{2}` (2023 late-reported UIDs).
+  - Malformed UID-prefixed tokens are anchored as `uid=null` + `uid_unparsed` (kept, never dropped). Found by smoke-testing: golden Wk 26 2025 prints Odisha as `0R/…` (zero-R) on 6 rows, UIDs 1164–1169. Without this those rows were silently dropped and pages 26–27 classified `other`.
+- Golden smoke test (dev PDFs only; col-0 approximated as x0 < 140 until S3): Wk 26 2025 gives 70 anchors, 61 `uid_split_repaired` (incl. `AS/LAK/2025/26/1115`, `AP/CHI/2025/26/1109`), 6 `uid_unparsed`. Wk 3 2026 gives 27 anchors, 6 `uid_missing_week_segment`. Wk 49 2025 / Wk 7 2026 / Wk 2 2026 give 41 / 42 / 26 anchors with no flags. Office lines were stripped on every page of all 5.
+- Tests: `tests/unit/test_parse_units.py` (73).
+
+Pass command `make test-unit`, real stdout:
+```
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/unit -q
+........................................................................ [ 80%]
+..................                                                       [100%]
+=============================== warnings summary ===============================
+<frozen importlib._bootstrap>:491
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+<frozen importlib._bootstrap>:491
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470
+  /Users/macvxace/silentstates/.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470: DeprecationWarning: 'typing.ByteString' and 'collections.abc.ByteString' are deprecated and slated for removal in Python 3.17
+    ByteString = typing.ByteString
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+90 passed, 6 warnings in 1.24s
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+```
+
 ## Next
-- **STOP: Varun hand-labels `ground_truth/varun_irr.csv`** (10 rows) directly from the PDFs, then commits it ("P3: Varun IRR labels"). The 15 `holdout` pages in SPLIT.md stay unopened by Lane A.
-- Then A3. `a/parse.py` must not exist before the labelled `varun_irr.csv` is committed.
-- Lane B: label the same 10 blind → `zainab_irr.csv` (same columns); 15 held-out → `k1_rows.csv`.
+- **A4** (60m): `a/parse.py` S3 (column model), S6–S9 + CLI, `tests/golden/` → `make test-golden` 5/5 + Kurnool flagged. First, `/clear`.
+- Lane B: label the same 10 IRR pages blind → `zainab_irr.csv` (same columns); 15 held-out → `k1_rows.csv`.
 
 ## Open risks
-- `schema.json` and `eval/PREREG.md` are untracked and get committed in P3. Until then, `make check-schema` fails on a fresh clone because `schema.json` is missing.
+- ~~`schema.json` / `eval/PREREG.md` untracked~~: resolved, both committed in P3.
 - ~~P0, schema vs corpus (Drive-hosted bulletins)~~: resolved by P3 decision 1 (schema patterns widened before first commit; all 145 bulletins kept).
 - Combined bulletins: Wk 49 2025 is resolved as a leftover-heading edge case (P3 decision 2). Wk 7 2026 is still unconfirmed: hand-check its UID week segments in A4. `demo/SCRIPT.md` 0:12 is pending Lane B.
 - `errata.csv` and `interval_outliers.csv` have no schema def mapping yet, so check-schema SKIPs them. Decide in A6.
+- `0R/…` UID typo (Wk 26 2025, 6 Odisha rows) is currently `uid_unparsed` → `flagged`, so those rows are out of headline numbers. Auto-repairing `0R`→`OR` would need a new flag value (schema enum change). That decision needs both lanes. State still comes from the State column, so the matrix can count them if A6 uses all rows.
+- S2 strips whole lines only. If an e-office stamp shares a y-band with table cells, the line won't match. Check golden Wk 2 2026 in A4.
+- `resolve_state` has only exact + ratio ≥ 90. Variants like `Jammu & Kashmir`, `J&K`, `Dadra…` may come out `state_unresolved`. Measure the rate in A5 before adding aliases.
+- S0 `table` needs all 7 header tokens or a UID-prefixed token. A header-only continuation page is fine (it has UIDs). Confirm there are no false `other` pages in A4.

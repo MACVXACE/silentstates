@@ -469,8 +469,8 @@ exit=0
 - `0R/…` (6 Odisha rows) and other UID typos stay `uid_unparsed` → flagged. The state comes from the State column, so A6 can count them if the matrix uses all rows. A `0R`→`OR` auto-repair would need a schema enum change (both lanes).
 - ~~Wk 7 2026 combined?~~ Resolved in A4: every UID week segment is 7. ~~Inline stamp lines~~: handled in A4 S2. ~~State variants~~: measured in A5 (2 unresolved, both explained). ~~False `other` pages~~: continuation pages are `other` by design and their text is appended.
 - `tests/golden` and the per-page facts in `tests/golden/README.md` were read by the agent from the PDF text layer. P1's human hand-check (late heading, Kurnool page, Wk 3 2026 header numbers) is still Varun's to confirm.
-
-**Schema version:** 1.2.1 (unchanged; no schema edits in A4–A8).
 - `make check-numbers` exits 1 until K1/K3 keys exist (5 PENDING in SCRIPT.md). This is by design: `--allow-pending` exists for pre-freeze runs, and the Makefile target stays strict.
 - check_numbers literal review is advisory. A number that equals some numbers.json value by coincidence (e.g. "7") passes unnoticed. A human still reads the final README against numbers.json.
 - `demo.py` finds the Nipah row by (West Bengal, "nipah", 2026 wk3). If a re-parse changes that row, the demo prints "row not found" instead of failing.
+
+**Schema version:** 1.2.1 (unchanged; no schema edits in A4–A8).

@@ -63,9 +63,25 @@ data/raw/717_assessment_tool_v2.docx
 2. **Wk 49 2025 is not a combined bulletin.** `a/PARSE_SPEC.md` S7 + golden page 1 now describe it as a cover-vs-page-2 leftover-heading edge case. The cover range is authoritative, and `combined_bulletin` is set only for a multi-week cover range. Golden page 2 (Wk 7 2026) is relabelled as a single-week cover range, pending the A4 UID-week check. `epi_week_first`/`epi_week_last` stay in the schema.
    - **→ Lane B (Zainab):** update the `demo/SCRIPT.md` 0:12 line ("IDSP index → combined Wk 6–7 PDF" / "Two weeks glued into one file") and pre-open tab 3. No combined bulletin is confirmed in the corpus. Suggested: point at the Wk 49 2025 PDF's page-2 leftover "48th week" heading, or drop the "glued" clause. Lane A does not edit `demo/`.
 
+### P3 — split + IRR template (2026-12-13; hand-labelling pending)
+- Commits: `schema.json` (cb9591c), `eval/PREREG.md` (7f5653b), decisions + PARSE_SPEC (6eebbfe), split (6edd631), blank `ground_truth/varun_irr.csv`.
+- `scripts/draw_split.py` (`SEED = 20261212`): it reads `data/manifest.csv`, checks each PDF's sha256, and counts UID-prefix matches per page with pymupdf. It never prints or saves extracted text. It excludes the 5 golden PDFs and Kurnool Wk 38 2025 (`805895871763230500.pdf`, whole bulletin, because its page is unverified). The draw is uniform over row positions, with 25 distinct bulletins so no held-out page shares a PDF with an IRR page. Re-running it never overwrites SPLIT.md: it reproduces the draw and compares. Tests: `tests/unit/test_draw_split.py` (3).
+- `ground_truth/varun_irr.csv`: 10 IRR coordinates + local filenames. Columns are K1 (8) + K3 (7 ERA, `1` = evidenced_in_text, `0` = not_evidenced) + `n_human` (fill it only if the page has fewer than k UID rows; SPLIT.md wrap rule). Dates in ISO `YYYY-MM-DD`.
+
+Draw run (`SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 scripts/draw_split.py`), real stdout:
+```
+frame: 139 bulletins, 2802 table pages, 6743 row positions; excluded 6
+draw: 10 irr + 15 holdout, sha256=088a0a743a37f5a9a6900d83f5c0804a33b0e77fd5918c7c0ea87db9594090ac
+wrote ground_truth/SPLIT.md
+```
+Re-run: `ground_truth/SPLIT.md exists; not overwritten; reproduced draw is IDENTICAL`.
+`make check-schema`: `check-schema: schema v1.2.1 OK; outputs/ has no artifacts; 0 errors`. `make test-unit`: `17 passed, 6 warnings in 1.09s`.
+`git log --oneline -- a/parse.py`: (empty); `a/parse.py` does not exist.
+
 ## Next
-- **STOP: P3 (Varun, by hand).** Commit `eval/PREREG.md`, `schema.json`, `ground_truth/SPLIT.md` (seeded draw from `data/manifest.csv` + sha256 of the draw), then `ground_truth/varun_irr.csv`. Resolve the provenance-URL risk below before the draw.
-- Then A3. `a/parse.py` (`ground_truth/SPLIT.md` + `ground_truth/varun_irr.csv`). `a/parse.py` must not exist before P3 is committed.
+- **STOP: Varun hand-labels `ground_truth/varun_irr.csv`** (10 rows) directly from the PDFs, then commits it ("P3: Varun IRR labels"). The 15 `holdout` pages in SPLIT.md stay unopened by Lane A.
+- Then A3. `a/parse.py` must not exist before the labelled `varun_irr.csv` is committed.
+- Lane B: label the same 10 blind → `zainab_irr.csv` (same columns); 15 held-out → `k1_rows.csv`.
 
 ## Open risks
 - `schema.json` and `eval/PREREG.md` are untracked and get committed in P3. Until then, `make check-schema` fails on a fresh clone because `schema.json` is missing.

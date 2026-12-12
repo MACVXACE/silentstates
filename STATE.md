@@ -218,6 +218,63 @@ SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 scripts/check_sc
 check-schema: 0 errors
 ```
 
+### A6 — filing matrix, errata, interval outliers (2026-12-13)
+- `a/matrix.py` (`make matrix`; the target depends on `parse`, and the re-parse left `outputs/outbreaks.csv` byte-identical).
+  - **filing_matrix.csv:** 36 × 145 = 5220 cells. Cell logic: `current_listed` if ≥ 1 current-week row, else `late_only` if ≥ 1 late row, else `no_outbreak_listed`.
+    - Counted rows: every row with a resolved state, clean or flagged. A date/interval flag doesn't change which jurisdiction the bulletin lists.
+    - Excluded: rows flagged `section_ambiguous`. That is the 4 rows from the 2024 "FOLLOW UP … PREVIOUS WEEKS" section (locked decision); a row before any heading would also be excluded, and there are none. Also excluded: the 2 `state_unresolved` rows.
+    - Reconciles: Σn_current 6234 + Σn_late 766 + 4 follow-up + 2 unresolved = 7006 rows.
+  - **errata.csv** has columns `kind, reason, bulletin_year, epi_week_*, pdf_sha256, page_anchor, row_id, uid_raw, state, detail`. Kinds: `header_below_listed`, `header_missing`, `header_nil_exceeds_submitted` (page_anchor `#page=1`) and `follow_up_excluded`, `section_unknown_excluded`, `state_unresolved_excluded` (row page_anchor). Current content: 4 follow-up + 2 state-unresolved; 0 header kinds, since all 145 headers are consistent.
+  - **interval_outliers.csv:** 40 rows (15 `interval_gt_60d`, 25 `interval_negative`), including Kurnool `AP/KUR/2025/38/1735`.
+  - **Schema decision:** errata/interval_outliers stay unmapped in `scripts/check_schema.py` (SKIP), so schema.json stays untouched.
+- `tests/unit/test_matrix.py` (9): 36 × bulletins + schema-valid cells, cell logic, follow-up exclusion, flagged rows still counted, errata (follow-up reason + anchor, header kinds, unresolved state, banned-phrase check), outliers.
+
+Pass command `make matrix && make check-schema && test -s outputs/interval_outliers.csv && make test-unit`, real stdout:
+```
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m a.parse --raw data/raw --manifest data/manifest.csv --out outputs
+parse: 145 bulletins, 3314 pages (table 2957, chart 0, other 212, header 145)
+rows_total=7006 rows_clean=6902 rows_flagged=104 pct_flagged=1.5%
+sections: current_week=6236, late_reported=770
+flags: date_split_repaired=2107, office_line_stripped=707, date_format_slash=236, uid_split_repaired=234, date_unparsed=37, interval_negative=25, uid_unparsed=19, interval_gt_60d=15, uid_missing_week_segment=10, section_ambiguous=4, cases_unparsed=3, state_unresolved=2
+headers: present 145/145 (100.0%); consistency consistent=145
+layout: headers=288, headers_repaired_by_borders=1, headers_rejected=0, pages_ruled=2956, pages_unruled=0, pages_refit=0, pages_refit_rejected=3, pages_without_column_model=0, continuations=721, late_heading_found=140, rows_late_without_reporting_col=770
+wrote outputs/outbreaks.csv (7006 rows), outputs/week_headers.csv (145 rows); duplicate row_ids=0
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m a.matrix --in outputs --out outputs
+filing_matrix: 36 jurisdictions x 145 bulletins = 5220 cells (current_listed=2228, late_only=155, no_outbreak_listed=2837)
+errata: 6 entries (follow_up_excluded=4, state_unresolved_excluded=2)
+interval_outliers: 40 rows (interval_gt_60d=15, interval_negative=25)
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 scripts/check_schema.py --schema schema.json --outputs outputs
+  SKIP errata.csv: no schema definition mapped
+  OK   filing_matrix.csv: 5220 rows vs #/$defs/filing_cell, 0 errors
+  SKIP interval_outliers.csv: no schema definition mapped
+  OK   outbreaks.csv: 7006 rows vs #/$defs/outbreak, 0 errors
+  OK   week_headers.csv: 145 rows vs #/$defs/week_header, 0 errors
+check-schema: 0 errors
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/unit -q
+........................................................................ [ 41%]
+........................................................................ [ 82%]
+..............................                                           [100%]
+=============================== warnings summary ===============================
+<frozen importlib._bootstrap>:491
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+<frozen importlib._bootstrap>:491
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470
+  /Users/macvxace/silentstates/.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470: DeprecationWarning: 'typing.ByteString' and 'collections.abc.ByteString' are deprecated and slated for removal in Python 3.17
+    ByteString = typing.ByteString
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+174 passed, 6 warnings in 1.29s
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+```
+
 ## Next
 - **STOP for `/clear`, then Gate 2: A6 → A7 → A8.**
 - **A6** (35m): `a/matrix.py` → `filing_matrix.csv`, `errata.csv`, `interval_outliers.csv`. Decide the follow-up and `section_ambiguous` handling (see risks) and the schema mapping for errata/outliers.

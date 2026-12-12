@@ -58,12 +58,17 @@ data/raw/717_assessment_tool_v2.docx
 ```
 `make test-unit`: `14 passed, 6 warnings in 1.21s` (the warnings are pymupdf/SWIG DeprecationWarnings).
 
+### P3 — locked decisions (2026-12-13, applied before the split draw)
+1. **Keep all 145 bulletins.** `schema.json` was amended before its first commit: `provenance.pdf_url` now matches `^https://(idsp\.mohfw\.gov\.in|drive\.google\.com)/` and `provenance.page_anchor` matches `^https://(idsp\.mohfw\.gov\.in/.+\.pdf|drive\.google\.com/.+)#page=\d+$`. These are the exact links on the official IDSP index. The version stays `1.2.1` because `scripts/check_schema.py` pins it, and the amendment is logged in `schema.json` `changelog`. The change only widens the two patterns. All 145 manifest URLs pass both patterns (checked), and a non-IDSP/Drive host is still rejected.
+2. **Wk 49 2025 is not a combined bulletin.** `a/PARSE_SPEC.md` S7 + golden page 1 now describe it as a cover-vs-page-2 leftover-heading edge case. The cover range is authoritative, and `combined_bulletin` is set only for a multi-week cover range. Golden page 2 (Wk 7 2026) is relabelled as a single-week cover range, pending the A4 UID-week check. `epi_week_first`/`epi_week_last` stay in the schema.
+   - **→ Lane B (Zainab):** update the `demo/SCRIPT.md` 0:12 line ("IDSP index → combined Wk 6–7 PDF" / "Two weeks glued into one file") and pre-open tab 3. No combined bulletin is confirmed in the corpus. Suggested: point at the Wk 49 2025 PDF's page-2 leftover "48th week" heading, or drop the "glued" clause. Lane A does not edit `demo/`.
+
 ## Next
 - **STOP: P3 (Varun, by hand).** Commit `eval/PREREG.md`, `schema.json`, `ground_truth/SPLIT.md` (seeded draw from `data/manifest.csv` + sha256 of the draw), then `ground_truth/varun_irr.csv`. Resolve the provenance-URL risk below before the draw.
 - Then A3. `a/parse.py` (`ground_truth/SPLIT.md` + `ground_truth/varun_irr.csv`). `a/parse.py` must not exist before P3 is committed.
 
 ## Open risks
 - `schema.json` and `eval/PREREG.md` are untracked and get committed in P3. Until then, `make check-schema` fails on a fresh clone because `schema.json` is missing.
-- **P0, schema vs corpus:** `provenance.pdf_url` and `page_anchor` must match `^https://idsp\.mohfw\.gov\.in/`, but 64/145 bulletins are hosted on Google Drive (2024 wk1–3 and wk5–52; 2025 wk1–13). Rows parsed from them cannot pass check-schema. An additive optional field cannot relax a required pattern, so the fix is either (a) restricting the corpus/SPLIT frame to the 81 IDSP-hosted bulletins, or (b) a breaking schema change signed by both lane owners. Decide before SPLIT.md is drawn.
-- **Combined bulletins not confirmed:** PARSE_SPEC golden pages 1–2 call `…/86962910081768972316.pdf` (2025 wk49) and `…/97147592791774331421.pdf` (2026 wk7) "combined". Their cover ranges are single weeks (1–7 Dec 2025; 9–15 Feb 2026). The 2025 wk49 file's page-2 heading says "reported in the 48th week 2025" while its page 1, map and range say 49th, which looks like a stale heading. The 2026 wk7 file has no 6th-week label on pages 1–2. Hand-check in P1/A4 (UID week segments) before S7 and before SCRIPT.md says "two weeks glued into one file".
+- ~~P0, schema vs corpus (Drive-hosted bulletins)~~: resolved by P3 decision 1 (schema patterns widened before first commit; all 145 bulletins kept).
+- Combined bulletins: Wk 49 2025 is resolved as a leftover-heading edge case (P3 decision 2). Wk 7 2026 is still unconfirmed: hand-check its UID week segments in A4. `demo/SCRIPT.md` 0:12 is pending Lane B.
 - `errata.csv` and `interval_outliers.csv` have no schema def mapping yet, so check-schema SKIPs them. Decide in A6.

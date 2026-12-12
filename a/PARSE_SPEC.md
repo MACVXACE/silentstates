@@ -61,6 +61,8 @@ Goal: beat `extract_tables()` by anchoring on UIDs and words, not ruling lines. 
 - Parse week labels from page 1/2 (`48th Week`, `49th Week`; `6th Week`, `7th Week`) and the date range `(dd Month yyyy to dd Month yyyy)`.
 - Set `epi_week_first` / `epi_week_last` and `combined_bulletin`.
 - Per-row week = the UID week segment when present, else `epi_week_last`.
+- **Authority:** the cover-page date range decides the bulletin's week(s), never a page heading alone. Set `combined_bulletin` only when the cover range spans more than one ISO week. As of A2, no bulletin in the 145-file corpus has a multi-week cover range (`epi_week_first == epi_week_last` everywhere). The fields stay in the schema for robustness.
+- **Edge case, leftover heading (Wk 49 2025, `…/86962910081768972316.pdf`):** this is **not** a combined bulletin. The cover range is 1–7 Dec 2025, and page 1 and the map say 49th week. But the page-2 heading says "reported in the 48th week 2025", which looks like a heading left over from the previous week's template. A cover-vs-page-2 week mismatch like this must not set `combined_bulletin` or change `epi_week_first`/`epi_week_last`.
 
 **S8 — Header extraction (page 1)**
 - `States[-/]UT.?s\s+Submitted outbreak report\s*\(\s*including NIL report\s*\)\s*(\d+)` and `Submitted\s*.NIL.\s*outbreak report\s*(\d+)`.
@@ -73,8 +75,8 @@ Goal: beat `extract_tables()` by anchoring on UIDs and words, not ruling lines. 
 - `page_anchor = pdf_url + "#page=" + page`.
 
 ## Golden pages (tests/golden, pinned by sha256; dev set, excluded from K1 sampling)
-1. Combined Wk 48–49 2025 (`…/86962910081768972316.pdf`): week split; Raichur `05/12/2`+`025` date.
-2. Combined Wk 6–7 2026 (`…/97147592791774331421.pdf`).
+1. Wk 49 2025 (`…/86962910081768972316.pdf`): cover-vs-page-2 leftover-heading edge case (page 2 says 48th week; cover range and page 1 say 49th). Expect `epi_week_first == epi_week_last == 49` and no `combined_bulletin`. Also the Raichur `05/12/2`+`025` date.
+2. Wk 7 2026 (`…/97147592791774331421.pdf`): cover range 9–15 Feb 2026, a single week. A2 found no 6th-week label on pages 1–2. Hand-check the UID week segments in A4 before treating it as combined.
 3. Wk 26 2025 (`…/34745966901755506823.pdf`): `AS/LAK/2025/26/11`+`15`; `AP/CHI/2025/26/110`+`9`; header variant `Comments/ Action Taken`.
 4. Wk 2 2026 (`…/84687716011771571627.pdf`): e-office stamp lines inside the table.
 5. Wk 3 2026 (`…/24052485791772688905.pdf`): `AP/PAP/…` Arunachal row (UID-prefix trap); Nipah row; header counts.

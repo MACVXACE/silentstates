@@ -9,7 +9,7 @@ OFF   := SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:.
 RAW   := data/raw
 OUT   := outputs
 
-.PHONY: all fetch parse matrix forms ablation ablation-live eval check-schema check-numbers \
+.PHONY: all fetch parse matrix numbers forms ablation ablation-live eval check-schema check-numbers \
         test-unit test-golden demo-offline verify-offline score-holdout clean help
 
 help:            ## list targets
@@ -24,6 +24,9 @@ parse:           ## needs data/raw. -> outputs/outbreaks.csv + outputs/week_head
 
 matrix: parse    ## -> outputs/filing_matrix.csv + outputs/errata.csv + outputs/interval_outliers.csv (rows > 60 d or < 0 d, with page_anchor)
 	$(OFF) $(PY) -m a.matrix --in $(OUT) --out $(OUT)
+
+numbers:         ## from committed outputs/ -> outputs/numbers.json (Lane A corpus keys; other keys kept, required keys stubbed null)
+	$(OFF) $(PY) -m a.numbers --outputs $(OUT)
 
 forms:           ## -> outputs/records_717.csv + outputs/records_717/*.docx. Uses data/raw/717_assessment_tool_v2.docx; if missing or its structure fails validation,
                  ## a/fill_717.py falls back to a replica whose page 1 is labelled 'SilentStates replica of 7-1-7 Assessment Tool v.2 — not the official file'
@@ -60,7 +63,7 @@ score-holdout:   ## run ONCE at freeze; refuses if HEAD is not tagged v1.0-freez
 	@git describe --exact-match --tags HEAD | grep -q '^v1.0-freeze$$' || (echo "not at v1.0-freeze"; exit 3)
 	$(OFF) $(PY) eval/eval.py --k1 --k3 --holdout --record-commit --out eval/RESULTS.md --numbers $(OUT)/numbers.json
 
-all: fetch parse matrix forms ablation eval check-schema check-numbers demo-offline
+all: fetch parse matrix numbers forms ablation eval check-schema check-numbers demo-offline
 
 clean:
 	rm -rf $(RAW) .pytest_cache

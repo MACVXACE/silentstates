@@ -275,6 +275,84 @@ SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/
 <sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
 ```
 
+### A7 — offline demo, check_numbers, corpus numbers.json (2026-12-13)
+- `a/numbers.py` (`make numbers`, a new Makefile target that also runs in `all`) computes the Lane A keys from the committed `outputs/` and **merges** them into `outputs/numbers.json`. Other keys are kept, so Lane B's `make eval` merge is safe. The required PREREG §4 keys not computed yet are stubbed `null`: n_forms, k1_*, k3_*, freeze_commit.
+  - **Values:** rows_total 7006, rows_clean 6902, n_bulletins 145, n_weeks_covered 145 (no combined bulletins), k2_header_present_pct 100.0, k2_consistent_pct 100.0, k2_errata_n 0.
+  - **K4** (clean ∩ current_week ∩ both dates, n = 6138; excluded: flagged 104, late 764, missing date 0): median 1, IQR [0, 2], ≤ 7 d share 0.9814, Wilson CI [0.9777, 0.9845].
+  - **Sensitivity incl. flagged** (n = 6199): ≤ 7 d share 0.9792.
+  - k4b_late_share 0.1094, wk3_2026_header_submitted 13.
+  - **Extra keys:** n_jurisdictions 36, n_filing_cells 5220, n_interval_outliers 40, kurnool_interval_days 203, k4_n, k4_excluded, k4_sensitivity_incl_flagged.
+  - **Decision (K4b):** the 4 follow-up rows are left out of numerator and denominator, consistent with the locked A6 matrix decision: 766/7002 = 0.1094. The literal PREREG "all rows" reading is 770/7006 = 0.1099. Both round to 10.9 %.
+- `scripts/check_numbers.py` (`make check-numbers`):
+  - A `{{key}}` not in numbers.json is an ERROR. A null key is PENDING, which is an error unless `--allow-pending`.
+  - A missing doc gets a SKIP line, exit 0.
+  - Literal numbers outside placeholders, code spans, URLs, timestamps, years and "7-1-7" that are not a numbers.json value are listed as REVIEW, not as errors. Sourced external facts (774, 78.31 %, …) are Lane B's to cite.
+- `a/demo.py` (`make demo-offline`): standard library only, reads numbers.json + outbreaks.csv. It prints the headline table (K1/forms show "pending"), the WB Nipah row `WB/PAR/2026/3/76` (#page=13) and Kurnool `AP/KUR/2025/38/1735` (#page=3, 203 d, flagged), and the `explorer/matrix.html` path ("not built yet"). Runs in 0.27 s.
+- Tests: `test_numbers.py` (9), `test_check_numbers.py` (7), `test_demo.py` (2). The A6 fixture `row()` is now a complete schema row. Unit total: 193.
+
+Pass command `time make demo-offline && make check-schema`, real stdout:
+```
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -c 'import subprocess,sys; subprocess.run(sys.argv[1:], timeout=10, check=True)' python3 -m a.demo --outputs outputs
+SilentStates: India's IDSP weekly outbreak bulletins, parsed (offline, committed outputs only)
+
+Metric                                             Value
+-------------------------------------------------  ------------------------
+Bulletins parsed (IDSP weekly, 2024–26)            145 (145 epi weeks)
+Outbreak rows, each with a #page link              7,006
+  clean (used for headline numbers)                6,902
+  flagged (kept, never dropped)                    104 (1.5%)
+Filing matrix                                      36 jurisdictions × 145 bulletins
+K2 page-1 header found / consistent                100% / 100%
+K2 header below listed (errata)                    0
+K4 start→report proxy, median (IQR) days           1 (0–2)
+K4 share ≤ 7 days (Wilson 95% CI)                  98.1% (97.8%–98.5%)
+K4b share of rows in the late-reported section     10.9%
+Interval outliers (> 60 d or < 0 d), flagged       40
+K1 extraction, 15 held-out rows (ours / baseline)  pending / pending
+7-1-7 pre-fills (human review required)            pending
+
+An empty matrix cell means no outbreak listed in the public bulletin. The bulletin is not IHIP, and K4 is a start→report proxy, not a 7-1-7 detection interval.
+
+West Bengal Nipah (bulletin Wk 3 2026)
+  WB/PAR/2026/3/76 | West Bengal / 24 Paraganas North | Nipah Virus | cases 2, deaths 1
+  start 2026-01-13 → reported 2026-01-14 (interval proxy 1 d) | quality=clean flags=date_split_repaired,office_line_stripped
+  source: https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=13
+  Detection and notification dates are not separable in the bulletin: human review required.
+
+Interval outlier kept and flagged (excluded from headline numbers)
+  AP/KUR/2025/38/1735 | Andhra Pradesh / Kurnool | Food Poisoning | cases 16, deaths 0
+  start 2025-02-27 → reported 2025-09-18 (interval proxy 203 d) | quality=flagged flags=date_split_repaired,interval_gt_60d
+  source: https://idsp.mohfw.gov.in/WriteReadData/l892s/805895871763230500.pdf#page=3
+  Listed in outputs/interval_outliers.csv.
+
+Filing matrix explorer: file:///Users/macvxace/silentstates/explorer/matrix.html  (not built yet)
+demo: done in 0.13 s
+make demo-offline  0.20s user 0.04s system 89% cpu 0.271 total
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 scripts/check_schema.py --schema schema.json --outputs outputs
+  SKIP errata.csv: no schema definition mapped
+  OK   filing_matrix.csv: 5220 rows vs #/$defs/filing_cell, 0 errors
+  SKIP interval_outliers.csv: no schema definition mapped
+  SKIP numbers.json: no schema definition mapped
+  OK   outbreaks.csv: 7006 rows vs #/$defs/outbreak, 0 errors
+  OK   week_headers.csv: 145 rows vs #/$defs/week_header, 0 errors
+check-schema: 0 errors
+```
+
+`make check-numbers` (expected to fail until Lane B fills K1/K3; README.md not created yet), real stdout:
+```
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 scripts/check_numbers.py --numbers outputs/numbers.json --docs README.md demo/SCRIPT.md
+  SKIP README.md: does not exist yet (nothing to check)
+  FAIL demo/SCRIPT.md: 0 errors, 5 pending placeholders, 7 literal numbers not in numbers.json (review)
+    PENDING demo/SCRIPT.md:19: {{k1_baseline}} is null in numbers.json (not computed yet)
+    PENDING demo/SCRIPT.md:19: {{k1_ours}} is null in numbers.json (not computed yet)
+    PENDING demo/SCRIPT.md:22: {{k3_rules_f1}} is null in numbers.json (not computed yet)
+    PENDING demo/SCRIPT.md:22: {{k3_llm_f1}} is null in numbers.json (not computed yet)
+    PENDING demo/SCRIPT.md:22: {{k3_llm_cost}} is null in numbers.json (not computed yet)
+    REVIEW  literals (must be sourced in PRIOR_ART_AUDIT.md/README or moved to numbers.json): 6@6, 7@6, 6@15, 7@15, 774@16, 15@19, 3@20
+check-numbers: 0 errors, 5 pending
+make: *** [check-numbers] Error 1
+```
+
 ## Next
 - **STOP for `/clear`, then Gate 2: A6 → A7 → A8.**
 - **A6** (35m): `a/matrix.py` → `filing_matrix.csv`, `errata.csv`, `interval_outliers.csv`. Decide the follow-up and `section_ambiguous` handling (see risks) and the schema mapping for errata/outliers.

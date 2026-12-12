@@ -12,6 +12,9 @@ def row(state, section="current_week", flags=(), sha=SHA_A, page=3, uid="KL/ERN/
     r = {"row_id": f"{state}{section}{uid}"[:16], "uid": uid, "uid_raw": uid, "section": section, "state": state,
          "district": "D", "disease_raw": "Measles", "date_start": "2024-07-20", "date_reported": "2024-07-22",
          "interval_days_proxy": interval, "flags": list(flags), "quality": "clean",
+         "cases": 3, "deaths": 0, "date_start_raw": "20-07-2024", "date_reported_raw": "22-07-2024",
+         "interval_kind": "start_to_report_proxy", "detection_separable": False, "status": "Under control",
+         "action_text": "Cases treated.",
          "provenance": {"pdf_sha256": sha, "pdf_url": URL_A, "page": page, "page_anchor": f"{URL_A}#page={page}",
                         "bulletin_year": 2024, "epi_week_first": 30, "epi_week_last": 30}}
     r.update(kw)

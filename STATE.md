@@ -353,22 +353,124 @@ check-numbers: 0 errors, 5 pending
 make: *** [check-numbers] Error 1
 ```
 
+### A8 — Gate 2: fresh-clone offline verification (2026-12-13)
+- `git clone` of HEAD 111ed51 into `/tmp/silentstates-gate2`. It has no `data/raw/`, 0 tracked .pdf/.docx, and `.git` is 2.1 MB. It uses the repo `.venv` (Python 3.15.2) with `SILENTSTATES_OFFLINE=1`. `eval/` was not touched.
+- **Gate 2 green:** check-schema 0 errors (outbreaks 7006, week_headers 145, filing_matrix 5220); unit 193 passed; demo-offline exit 0 in 0.13 s.
+- Not yet runnable on a fresh clone: full `make verify-offline`. It also needs `ablation` (A10–A11), `eval` (Lane B `eval/eval.py`) and `check-numbers` (K1/K3 keys pending, README.md not created).
+
+Real stdout:
+```
+$ git clone /Users/macvxace/silentstates /tmp/silentstates-gate2
+$ git log --oneline -1
+111ed51 A: implement offline demo, check_numbers validator, and corpus numbers.json (A7)
+$ ls data/raw
+ls: data/raw: No such file or directory
+$ ls outputs
+errata.csv
+filing_matrix.csv
+interval_outliers.csv
+numbers.json
+outbreaks.csv
+week_headers.csv
+$ export PATH=<repo>/.venv/bin:$PATH SILENTSTATES_OFFLINE=1; python3 --version
+Python 3.15.2
+$ make check-schema && make test-unit && make demo-offline
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 scripts/check_schema.py --schema schema.json --outputs outputs
+  SKIP errata.csv: no schema definition mapped
+  OK   filing_matrix.csv: 5220 rows vs #/$defs/filing_cell, 0 errors
+  SKIP interval_outliers.csv: no schema definition mapped
+  SKIP numbers.json: no schema definition mapped
+  OK   outbreaks.csv: 7006 rows vs #/$defs/outbreak, 0 errors
+  OK   week_headers.csv: 145 rows vs #/$defs/week_header, 0 errors
+check-schema: 0 errors
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/unit -q
+........................................................................ [ 37%]
+........................................................................ [ 74%]
+.................................................                        [100%]
+=============================== warnings summary ===============================
+<frozen importlib._bootstrap>:491
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+<frozen importlib._bootstrap>:491
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+<frozen importlib._bootstrap>:491
+  <frozen importlib._bootstrap>:491: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+../../../Users/macvxace/silentstates/.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470
+  /Users/macvxace/silentstates/.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470: DeprecationWarning: 'typing.ByteString' and 'collections.abc.ByteString' are deprecated and slated for removal in Python 3.17
+    ByteString = typing.ByteString
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+193 passed, 6 warnings in 1.55s
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -c 'import subprocess,sys; subprocess.run(sys.argv[1:], timeout=10, check=True)' python3 -m a.demo --outputs outputs
+SilentStates: India's IDSP weekly outbreak bulletins, parsed (offline, committed outputs only)
+
+Metric                                             Value
+-------------------------------------------------  ------------------------
+Bulletins parsed (IDSP weekly, 2024–26)            145 (145 epi weeks)
+Outbreak rows, each with a #page link              7,006
+  clean (used for headline numbers)                6,902
+  flagged (kept, never dropped)                    104 (1.5%)
+Filing matrix                                      36 jurisdictions × 145 bulletins
+K2 page-1 header found / consistent                100% / 100%
+K2 header below listed (errata)                    0
+K4 start→report proxy, median (IQR) days           1 (0–2)
+K4 share ≤ 7 days (Wilson 95% CI)                  98.1% (97.8%–98.5%)
+K4b share of rows in the late-reported section     10.9%
+Interval outliers (> 60 d or < 0 d), flagged       40
+K1 extraction, 15 held-out rows (ours / baseline)  pending / pending
+7-1-7 pre-fills (human review required)            pending
+
+An empty matrix cell means no outbreak listed in the public bulletin. The bulletin is not IHIP, and K4 is a start→report proxy, not a 7-1-7 detection interval.
+
+West Bengal Nipah (bulletin Wk 3 2026)
+  WB/PAR/2026/3/76 | West Bengal / 24 Paraganas North | Nipah Virus | cases 2, deaths 1
+  start 2026-01-13 → reported 2026-01-14 (interval proxy 1 d) | quality=clean flags=date_split_repaired,office_line_stripped
+  source: https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=13
+  Detection and notification dates are not separable in the bulletin: human review required.
+
+Interval outlier kept and flagged (excluded from headline numbers)
+  AP/KUR/2025/38/1735 | Andhra Pradesh / Kurnool | Food Poisoning | cases 16, deaths 0
+  start 2025-02-27 → reported 2025-09-18 (interval proxy 203 d) | quality=flagged flags=date_split_repaired,interval_gt_60d
+  source: https://idsp.mohfw.gov.in/WriteReadData/l892s/805895871763230500.pdf#page=3
+  Listed in outputs/interval_outliers.csv.
+
+Filing matrix explorer: file:///private/tmp/silentstates-gate2/explorer/matrix.html  (not built yet)
+demo: done in 0.13 s
+exit=0
+```
+
 ## Next
-- **STOP for `/clear`, then Gate 2: A6 → A7 → A8.**
-- **A6** (35m): `a/matrix.py` → `filing_matrix.csv`, `errata.csv`, `interval_outliers.csv`. Decide the follow-up and `section_ambiguous` handling (see risks) and the schema mapping for errata/outliers.
-- A7 `a/demo.py` + `numbers.json` stub; A8 `make verify-offline` on a fresh clone in /tmp (`make test-golden` skips there: no raw PDFs).
-- Lane B: label the same 10 IRR pages blind → `zainab_irr.csv`; 15 held-out → `k1_rows.csv`. **→ Zainab:** the late-section table has **no Date of Reporting column**, so `date_reported` is null for every late_reported row. Label it blank for those rows. Do not infer it.
+- **STOP for `/clear`, then Shift 2: A9 → A12** (per PLAYBOOK).
+  - A9 forms: `records_717.csv` + `.docx`, fills `n_forms`.
+  - A10–A11 ablation: rules arm, LLM cache, `make ablation` offline replay.
+  - A12: `make verify-offline` fully green on a fresh clone.
+- Keep `outputs/numbers.json` merge-only: `make numbers` rewrites only the Lane A keys.
+- **Lane B (→ Zainab):**
+  - Create `README.md` from `README_TOP.md`.
+  - `eval/eval.py` must merge K1/K3 keys into numbers.json (don't overwrite Lane A keys).
+  - `make check-numbers` lists the literal numbers needing a PRIOR_ART_AUDIT source: 774, 78.31/82.01/83.40 %, 6,948, 27 %, …
+  - Late-section rows have no Date of Reporting, so label `date_reported` blank.
+  - K4b choice (follow-up rows excluded) needs confirming against the PREREG wording "share of all rows".
+  - SCRIPT 0:12 says "Wk 6–7 2026 combined PDF", but the parsed corpus has **no** combined bulletin: every `epi_week_first == epi_week_last` and Wk 7 2026's UIDs are all week 7. That beat needs re-checking before narration.
 
 ## Open risks
 - **2026 wk41 (held-out bulletin): 35 rows `date_unparsed`.** No non-holdout bulletin shows this pattern, and the PDF may not be opened before freeze, so the cause is unknown. It may cost K1 date fields on holdout row `2026 wk41 p5 k1`. Fix only after `v1.0-freeze` (scored as a second, labelled score, PREREG §0).
 - **Merged row (2025 wk20 p5, Gujarat/Mahesana):** its UID cell prints `2445120252000013-O`, which has no UID shape, so it merges into `GJ/KHE/2025/20/831` (flagged `state_unresolved` + `date_unparsed`, so out of headline). One outbreak is missing as its own row. Band-based anchoring would fix it; deferred (1 row).
-- **Follow-up section (2024, "FOLLOW UP DISEASE OUTBREAKS OF PREVIOUS WEEKS", 4 rows):** emitted as `late_reported` + `section_ambiguous` (flagged), because the schema has no follow-up section. A6 must decide whether these count toward `late_only` matrix cells. Recommendation: exclude `section_ambiguous` rows from the matrix and list them in errata.
+- **Follow-up section (2024, "FOLLOW UP DISEASE OUTBREAKS OF PREVIOUS WEEKS", 4 rows):** emitted as `late_reported` + `section_ambiguous` (flagged), because the schema has no follow-up section. **Resolved (locked decision, A6):** excluded from filing_matrix and listed in errata.csv as `follow_up_excluded`. Also excluded from K4b.
 - **Late rows have `date_reported = null` with no flag:** the column is absent from the source, not unparsed. K4 uses current_week only, so it is unaffected. K4b counts sections only.
 - `office_line_stripped` (707) is set on a row whose band contains a stripped stamp/footer. In 2026 the File No. footer falls inside the last row's band on most pages, so the flag is noisy. It is non-blocking.
 - 3 pages `pages_refit_rejected`: the gap-clusterer fallback could not improve them; the border/header model was kept. Their rows are counted in the 0-mismatch check.
-- `errata.csv` and `interval_outliers.csv` have no schema def mapping yet, so check-schema SKIPs them. Decide in A6.
+- ~~errata/outliers schema mapping~~: decided in A6. They stay unmapped (SKIP) and schema.json is untouched. numbers.json is also unmapped (SKIP).
 - `0R/…` (6 Odisha rows) and other UID typos stay `uid_unparsed` → flagged. The state comes from the State column, so A6 can count them if the matrix uses all rows. A `0R`→`OR` auto-repair would need a schema enum change (both lanes).
 - ~~Wk 7 2026 combined?~~ Resolved in A4: every UID week segment is 7. ~~Inline stamp lines~~: handled in A4 S2. ~~State variants~~: measured in A5 (2 unresolved, both explained). ~~False `other` pages~~: continuation pages are `other` by design and their text is appended.
 - `tests/golden` and the per-page facts in `tests/golden/README.md` were read by the agent from the PDF text layer. P1's human hand-check (late heading, Kurnool page, Wk 3 2026 header numbers) is still Varun's to confirm.
 
-**Schema version:** 1.2.1 (unchanged; no schema edits in A4/A5).
+**Schema version:** 1.2.1 (unchanged; no schema edits in A4–A8).
+- `make check-numbers` exits 1 until K1/K3 keys exist (5 PENDING in SCRIPT.md). This is by design: `--allow-pending` exists for pre-freeze runs, and the Makefile target stays strict.
+- check_numbers literal review is advisory. A number that equals some numbers.json value by coincidence (e.g. "7") passes unnoticed. A human still reads the final README against numbers.json.
+- `demo.py` finds the Nipah row by (West Bengal, "nipah", 2026 wk3). If a re-parse changes that row, the demo prints "row not found" instead of failing.

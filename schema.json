@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "silentstates/schema/v1.2.1",
+  "title": "SilentStates output contract",
+  "version": "1.2.1",
+  "description": "Frozen at H0+30m. After freeze: additive optional fields only. Any breaking change requires a STATE.md entry signed by both lane owners.",
+  "changelog": [
+    "1.2.1: epi_week split into epi_week_first/epi_week_last (combined bulletins); nil_named removed from filing_cell; provenance now requires pdf_sha256 + page + page_anchor; quality=clean|flagged separates rows; state is resolved from the State column only (UID prefix 'AP' is used for both Andhra Pradesh and Arunachal Pradesh).",
+    "1.2.1 (amended before first commit, 2026-12-13, locked decision 'keep all 145 bulletins'): provenance.pdf_url and provenance.page_anchor accept https://drive.google.com/ in addition to https://idsp.mohfw.gov.in/, because the official IDSP index links 64/145 bulletins (2024 wk1-3, wk5-52; 2025 wk1-13) as Google Drive files. This only widens the two patterns; every previously valid document stays valid."
+  ],
+  "$defs": {
+    "date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "jurisdiction": {
+      "enum": [
+        "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat",
+        "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh",
+        "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab",
+        "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh",
+        "Uttarakhand", "West Bengal",
+        "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu",
+        "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["pdf_sha256", "pdf_url", "page", "page_anchor", "bulletin_year", "epi_week_first", "epi_week_last"],
+      "additionalProperties": false,
+      "properties": {
+        "pdf_sha256": { "$ref": "#/$defs/sha256" },
+        "pdf_url": { "type": "string", "pattern": "^https://(idsp\\.mohfw\\.gov\\.in|drive\\.google\\.com)/" },
+        "page": { "type": "integer", "minimum": 1 },
+        "page_anchor": { "type": "string", "pattern": "^https://(idsp\\.mohfw\\.gov\\.in/.+\\.pdf|drive\\.google\\.com/.+)#page=\\d+$" },
+        "bulletin_year": { "type": "integer", "minimum": 2024, "maximum": 2026 },
+        "epi_week_first": { "type": "integer", "minimum": 1, "maximum": 53 },
+        "epi_week_last": { "type": "integer", "minimum": 1, "maximum": 53 }
+      }
+    },
+    "flag": {
+      "enum": [
+        "uid_split_repaired", "uid_missing_week_segment", "uid_unparsed",
+        "date_split_repaired", "date_format_slash", "date_unparsed",
+        "office_line_stripped", "combined_bulletin",
+        "state_fuzzy_matched", "state_unresolved",
+        "cases_unparsed", "deaths_unparsed",
+        "interval_negative", "interval_gt_60d",
+        "section_ambiguous"
+      ]
+    },
+    "outbreak": {
+      "type": "object",
+      "required": ["row_id", "uid", "uid_raw", "section", "state", "district", "disease_raw", "cases", "deaths",
+                   "date_start", "date_reported", "date_start_raw", "date_reported_raw",
+                   "interval_days_proxy", "interval_kind", "detection_separable",
+                   "status", "action_text", "provenance", "flags", "quality"],
+      "additionalProperties": false,
+      "properties": {
+        "row_id": { "type": "string", "description": "sha256(pdf_sha256 + page + uid_raw)[:16]" },
+        "uid": { "type": ["string", "null"] },
+        "uid_raw": { "type": "string" },
+        "section": { "enum": ["current_week", "late_reported"] },
+        "state": { "oneOf": [ { "$ref": "#/$defs/jurisdiction" }, { "type": "null" } ] },
+        "district": { "type": "string" },
+        "disease_raw": { "type": "string" },
+        "cases": { "type": ["integer", "null"], "minimum": 0 },
+        "deaths": { "type": ["integer", "null"], "minimum": 0 },
+        "date_start": { "$ref": "#/$defs/date" },
+        "date_reported": { "$ref": "#/$defs/date" },
+        "date_start_raw": { "type": "string" },
+        "date_reported_raw": { "type": "string" },
+        "interval_days_proxy": { "type": ["integer", "null"] },
+        "interval_kind": { "const": "start_to_report_proxy" },
+        "detection_separable": { "const": false },
+        "status": { "type": "string" },
+        "action_text": { "type": "string" },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "flags": { "type": "array", "items": { "$ref": "#/$defs/flag" }, "uniqueItems": true },
+        "quality": {
+          "enum": ["clean", "flagged"],
+          "description": "flagged iff flags intersect BLOCKING = {uid_unparsed, date_unparsed, state_unresolved, cases_unparsed, interval_negative, interval_gt_60d, section_ambiguous}. Headline statistics use clean rows only; sensitivity analyses include flagged."
+        }
+      }
+    },
+    "week_header": {
+      "type": "object",
+      "required": ["bulletin_year", "epi_week_first", "epi_week_last", "pdf_sha256", "header_present",
+                   "header_submitted_incl_nil", "header_nil", "header_label_variant",
+                   "n_jurisdictions_listed_current", "n_jurisdictions_listed_any", "consistency"],
+      "additionalProperties": false,
+      "properties": {
+        "bulletin_year": { "type": "integer" },
+        "epi_week_first": { "type": "integer" },
+        "epi_week_last": { "type": "integer" },
+        "pdf_sha256": { "$ref": "#/$defs/sha256" },
+        "header_present": { "type": "boolean" },
+        "header_submitted_incl_nil": { "type": ["integer", "null"], "minimum": 0, "maximum": 36 },
+        "header_nil": { "type": ["integer", "null"], "minimum": 0, "maximum": 36 },
+        "header_label_variant": { "enum": ["States/UT's", "States-UT's", "other", "absent"] },
+        "n_jurisdictions_listed_current": { "type": "integer", "minimum": 0, "maximum": 36 },
+        "n_jurisdictions_listed_any": { "type": "integer", "minimum": 0, "maximum": 36 },
+        "consistency": {
+          "enum": ["consistent", "header_below_listed", "header_missing"],
+          "description": "header_below_listed: header_submitted_incl_nil < n_jurisdictions_listed_current -> goes to outputs/errata.csv"
+        }
+      }
+    },
+    "filing_cell": {
+      "type": "object",
+      "required": ["bulletin_year", "epi_week_first", "epi_week_last", "jurisdiction", "cell", "n_current", "n_late", "pdf_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "bulletin_year": { "type": "integer" },
+        "epi_week_first": { "type": "integer" },
+        "epi_week_last": { "type": "integer" },
+        "jurisdiction": { "$ref": "#/$defs/jurisdiction" },
+        "cell": {
+          "enum": ["current_listed", "late_only", "no_outbreak_listed"],
+          "description": "no_outbreak_listed means exactly that. It NEVER means 'silent' or 'did not report'. Headers do not name NIL states, so NIL is not a cell value."
+        },
+        "n_current": { "type": "integer", "minimum": 0 },
+        "n_late": { "type": "integer", "minimum": 0 },
+        "pdf_sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "form_717": {
+      "type": "object",
+      "required": ["row_id", "disease_raw", "jurisdiction", "date_emergence_proxy", "date_detection", "date_notification",
+                   "date_reported_bulletin", "early_response_actions", "method", "human_review_required", "page_anchor"],
+      "additionalProperties": false,
+      "properties": {
+        "row_id": { "type": "string" },
+        "disease_raw": { "type": "string" },
+        "jurisdiction": { "$ref": "#/$defs/jurisdiction" },
+        "date_emergence_proxy": { "$ref": "#/$defs/date" },
+        "date_detection": { "type": "null", "description": "Not separable from the bulletin. Left blank for human entry." },
+        "date_notification": { "type": "null", "description": "Not in the bulletin. Left blank for human entry." },
+        "date_reported_bulletin": { "$ref": "#/$defs/date" },
+        "early_response_actions": {
+          "type": "array", "minItems": 7, "maxItems": 7,
+          "items": {
+            "type": "object",
+            "required": ["action_id", "status"],
+            "additionalProperties": false,
+            "properties": {
+              "action_id": { "enum": ["ERA1_investigate_or_deploy", "ERA2_epi_analysis_risk_assessment", "ERA3_lab_confirmation",
+                                      "ERA4_case_mgmt_ipc", "ERA5_community_countermeasures", "ERA6_risk_comm_engagement",
+                                      "ERA7_coordination_mechanism"] },
+              "status": { "enum": ["evidenced_in_text", "not_evidenced"] },
+              "evidence_span": { "type": ["string", "null"], "maxLength": 200 }
+            }
+          }
+        },
+        "method": { "enum": ["rules", "llm"] },
+        "human_review_required": { "const": true },
+        "page_anchor": { "type": "string" }
+      }
+    }
+  }
+}

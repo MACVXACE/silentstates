@@ -8,6 +8,8 @@
 
 SilentStates turns every 2024–26 IDSP weekly outbreak bulletin into page-linked rows, a 36-jurisdiction filing matrix, and 780 pre-filled 7-1-7 Assessment Tool drafts for human review. Every claim below is sourced in [`PRIOR_ART_AUDIT.md`](PRIOR_ART_AUDIT.md); every number comes from `outputs/numbers.json` (`make check-numbers`).
 
+Website: [macvxace.github.io/silentstates](https://macvxace.github.io/silentstates/), a static walkthrough and workspace over a development-split sample of the parser output (served from the `gh-pages` branch; built by Zainab Jamshed).
+
 ## Check it yourself in two minutes
 ```bash
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt

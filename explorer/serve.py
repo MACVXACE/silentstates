@@ -45,7 +45,7 @@ UPLOAD_DIR = Path(os.environ.get("SILENTSTATES_UPLOADS", Path(tempfile.gettempdi
 MAX_UPLOAD = 40 * 1024 * 1024
 PARSE_TIMEOUT = 240
 DOWNLOADS = {"outbreaks.csv", "filing_matrix.csv", "week_headers.csv", "errata.csv", "interval_outliers.csv",
-             "numbers.json"}
+             "numbers.json", "records_717.csv", "records_717_rules.csv", "records_717_llm.csv", "ablation.json"}
 
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "explorer"))
@@ -188,8 +188,9 @@ class Store:
     def quality(self):
         results = ROOT / "eval" / "RESULTS.md"
         n = self.numbers
-        eval_status = {k: n.get(k) for k in ("k1_ours", "k1_baseline", "k1_naive_default", "k1_naive_tuned",
-                                             "k3_rules_f1", "k3_llm_f1", "k3_kappa", "freeze_commit")}
+        eval_status = {k: n.get(k) for k in ("k1_ours", "k1_ours_ci", "k1_baseline", "k1_naive_default", "k1_naive_tuned",
+                                             "k3_rules_f1", "k3_llm_f1", "k3_llm_cost", "k3_kappa",
+                                             "k2_handcheck_match", "k2_handcheck_n", "freeze_commit")}
         return {"errata": self.errata, "outliers": self.outliers,
                 "flag_counts": Counter(f for r in self.records for f in r["flags"]).most_common(),
                 "eval_status": eval_status, "results_md": results.is_file(),
@@ -287,6 +288,8 @@ def run_job(store, job):
         stored = UPLOAD_DIR / f"{sha}.pdf"
         if not stored.exists():
             stored.write_bytes(data)
+        if path.name.startswith("incoming_") and path != stored:
+            path.unlink(missing_ok=True)
 
         t = time.monotonic()
         env = dict(os.environ, SILENTSTATES_OFFLINE="1",

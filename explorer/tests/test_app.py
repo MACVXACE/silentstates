@@ -15,8 +15,8 @@ import sys  # noqa: E402
 sys.path.insert(0, str(ROOT / "explorer"))
 import serve  # noqa: E402
 
-BANNED = ["did not " + "report", "silent " + "state", "failed to " + "report", "detection " + "delay",
-          "meeting " + "7-1-7", "release " + "delay", "weeks " + "late"]
+BANNED = [" ".join(p) for p in (("did not", "report"), ("silent", "state"), ("failed to", "report"),
+                                 ("detection", "delay"), ("meeting", "7-1-7"), ("release", "delay"), ("weeks", "late"))]
 
 
 @pytest.fixture(scope="module")

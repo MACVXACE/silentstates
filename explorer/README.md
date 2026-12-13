@@ -18,7 +18,7 @@ It needs only the repo's existing dependencies: pdfplumber, pymupdf and jsonsche
   - Detection and notification are left blank for a person to fill in.
   - Text cues are keyword highlights, not a classifier.
   - Reviewer choices are stored only in the browser's localStorage.
-  - It does not yet read the A9 pre-fills (`outputs/records_717.csv`), and it must not be used to make evaluation labels.
+  - For corpus rows, it displays the A9 rules pre-fill from `outputs/records_717.csv` via `/api/evidence`; it must not be used to make evaluation labels.
 
 ## Demo data
 `explorer/demo_bulletin.py` builds an **invented** bulletin: year 2099, districts "Demo District A–G", and a banner on every page. Every row it produces is labelled SYNTHETIC DEMO in the UI. Its rows cannot meet the schema's provenance rules (official hosts, years 2024–26), and the run log says so.

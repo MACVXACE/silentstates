@@ -257,7 +257,7 @@ async function viewOverview(v) {
     <div class="not-list">
       <div class="card"><h3>${icon.info}Not IHIP</h3><p>The public bulletin is not India's full surveillance system (IHIP, since April 2021). An empty cell means no outbreak is listed in the bulletin. It is not evidence that no outbreak happened. NCDC publishes reporting-unit completeness separately.</p></div>
       <div class="card"><h3>${icon.info}Dates are proxies</h3><p>A bulletin gives a start date and a reporting date. Detection and notification can't be told apart from these, so 7-1-7 drafts leave those fields blank for a person to fill in.</p></div>
-      <div class="card"><h3>${icon.info}Accuracy not yet measured</h3><p>The pre-registered held-out evaluation (K1, K3) has not run yet. It needs human labels and a frozen release, so no accuracy figure is claimed. <a href="#/quality">See status</a></p></div>
+      <div class="card"><h3>${icon.info}${n.k1_ours != null ? "Measured at v1.0-freeze" : "Accuracy not yet measured"}</h3><p>${n.k1_ours != null ? `Pre-registered 15-row holdout K1: SilentStates ${pct(n.k1_ours)} vs best pdfplumber baseline ${pct(n.k1_baseline)} (commit <code>${esc((n.freeze_commit || "").slice(0, 7))}</code>).` : "The pre-registered held-out evaluation (K1, K3) has not run yet. It needs human labels and a frozen release, so no accuracy figure is claimed."} <a href="#/quality">See status</a></p></div>
     </div>
   </section>`;
   await loadRecords();
@@ -920,12 +920,12 @@ async function viewQuality(v) {
     <p>Accuracy claims are pre-registered in <code>eval/PREREG.md</code> and are scored once, on held-out human labels, at a frozen release. Until then this page shows the evaluation as pending and gives no accuracy figure.</p></div></div>
   <h2 style="margin-bottom:12px">Evaluation status</h2>
   <div class="pend">
-    <div class="card card-pad"><div style="display:flex;justify-content:space-between"><h3>K1 · Extraction accuracy</h3><span class="badge warn">Not yet measured</span></div>
-      <p class="small muted" style="margin-top:8px">The parser is compared with two pdfplumber baselines on 15 held-out rows (120 field decisions). This needs the human labels, the source PDFs and the <code>v1.0-freeze</code> tag. None of the three exist yet.</p></div>
-    <div class="card card-pad"><div style="display:flex;justify-content:space-between"><h3>K3 · Early-response actions</h3><span class="badge warn">Not yet measured</span></div>
-      <p class="small muted" style="margin-top:8px">The rules and LLM classifiers are compared on 105 held-out decisions, with inter-rater agreement (κ) measured on 10 rows. It needs the human labels and the freeze tag.</p></div>
-    <div class="card card-pad"><div style="display:flex;justify-content:space-between"><h3>K2 · Page-1 header</h3><span class="badge ${k2.k2_header_present_pct === 100 ? "good" : "warn"}">Automated check</span></div>
-      <p class="small muted" style="margin-top:8px">Header found in ${k2.k2_header_present_pct ?? "—"}% of bulletins. Consistent with the listings in ${k2.k2_consistent_pct ?? "—"}%. ${k2.k2_errata_n ?? "—"} header errata. A hand check of 10 bulletins is still pending.</p></div>
+    <div class="card card-pad"><div style="display:flex;justify-content:space-between"><h3>K1 · Extraction accuracy</h3><span class="badge ${ev.k1_ours != null ? "good" : "warn"}">${ev.k1_ours != null ? "Scored" : "Not yet measured"}</span></div>
+      <p class="small muted" style="margin-top:8px">${ev.k1_ours != null ? `SilentStates <b>${pct(ev.k1_ours)}</b>${ev.k1_ours_ci ? ` (95% CI ${pct(ev.k1_ours_ci[0])}–${pct(ev.k1_ours_ci[1])})` : ""} vs best pdfplumber baseline <b>${pct(ev.k1_baseline)}</b> (default ${pct(ev.k1_naive_default)}, tuned ${pct(ev.k1_naive_tuned)}) at commit <code>${esc((ev.freeze_commit || "").slice(0, 7))}</code>.` : "The parser is compared with two pdfplumber baselines on 15 held-out rows (120 field decisions). Needs human labels and the <code>v1.0-freeze</code> tag."}</p></div>
+    <div class="card card-pad"><div style="display:flex;justify-content:space-between"><h3>K3 · Early-response actions</h3><span class="badge ${ev.k3_rules_f1 != null ? "good" : "warn"}">${ev.k3_rules_f1 != null ? "Scored" : "Not yet measured"}</span></div>
+      <p class="small muted" style="margin-top:8px">${ev.k3_rules_f1 != null ? `Rules macro-F1 <b>${ev.k3_rules_f1.toFixed(3)}</b> ($0) vs LLM macro-F1 <b>${ev.k3_llm_f1 != null ? ev.k3_llm_f1.toFixed(3) : "—"}</b> ($${ev.k3_llm_cost ?? 0} actual). IRR κ = ${ev.k3_kappa ?? "pending"}.` : `The rules and LLM classifiers are compared on 105 held-out decisions (25-row cache committed). IRR κ = ${ev.k3_kappa ?? "pending"}. Needs human labels and the freeze tag.`}</p></div>
+    <div class="card card-pad"><div style="display:flex;justify-content:space-between"><h3>K2 · Page-1 header</h3><span class="badge ${ev.k2_handcheck_n ? (ev.k2_handcheck_match === ev.k2_handcheck_n ? "good" : "warn") : (k2.k2_header_present_pct === 100 ? "good" : "warn")}">${ev.k2_handcheck_n ? `Hand-checked ${ev.k2_handcheck_match}/${ev.k2_handcheck_n}` : "Automated check"}</span></div>
+      <p class="small muted" style="margin-top:8px">Header found in ${k2.k2_header_present_pct ?? "—"}% of bulletins. Consistent with listings in ${k2.k2_consistent_pct ?? "—"}%. ${k2.k2_errata_n ?? "—"} header errata. ${ev.k2_handcheck_n ? `Seeded hand check: ${ev.k2_handcheck_match}/${ev.k2_handcheck_n} match.` : "A hand check of 10 seeded bulletins is pending."}</p></div>
   </div>
   <div class="grid g2" style="margin-top:16px">
     <div class="card card-pad"><h3>K4 · Start→report interval <span class="badge" style="margin-left:6px">proxy</span></h3>
@@ -958,6 +958,8 @@ async function viewExports(v) {
     ["week_headers.csv", "Page-1 'Reporting Status of States/UTs' counts per bulletin, as printed."],
     ["interval_outliers.csv", "Rows with a negative interval or one over 60 days, with page links."],
     ["errata.csv", "Rows or bulletins excluded from the matrix, with the reason."],
+    ["records_717.csv", "780 rules-based 7-1-7 Assessment Tool pre-fills (human review required)."],
+    ["ablation.json", "25-row rules vs Gemini ablation summary and token counts (offline-replayable)."],
     ["numbers.json", "The single source for every number quoted in the README and demo."]];
   v.innerHTML = `
   <div class="page-head"><div><div class="eyebrow">Exports</div><h1>Take the data with you</h1>

@@ -1,7 +1,7 @@
 # SilentStates
 
 > **After the headlines.**
-> Nipah made headlines in West Bengal in January 2026 ([WHO DON593](https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON593)) and in Telangana this week; reported counts still differ between sources `[RE-CHECK ON SUBMIT DAY: cite a Telangana government source with its date]`.
+> Nipah made headlines in West Bengal in January 2026 ([WHO DON593](https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON593)) and in Telangana this week (7 confirmed positive cases and 5 deaths, with 579 contacts under surveillance, per the Telangana DPHFW daily bulletin of 12 Dec 2026 as reported by [Telangana Today](https://telanganatoday.com/nipah-tally-rises-to-seven)).
 > When the headlines leave, India's only public national record of each outbreak is a weekly PDF bulletin, and researchers still rebuild it by hand: a *BMJ Public Health* study published in August 2026 extracted 774 dengue outbreaks from those PDFs by manual review in May 2026 ([PMC13479492](https://pmc.ncbi.nlm.nih.gov/articles/PMC13479492/)).
 > The national analysis of zoonotic outbreaks from these bulletins (*Lancet Reg Health SE Asia*, 2025, [PMC12148586](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12148586/)) could not compute reporting delays, and we found no public tool that shows, week by week, which States/UTs appear in the bulletin at all.
 
@@ -23,9 +23,9 @@ python explorer/serve.py   # local app on http://127.0.0.1:8717: records with so
 | Golden-page parser tests on real bulletin pages | 32 passed on the real PDFs (13 Dec) | `make test-golden`, `eval/REPRODUCE.md` |
 | Filing matrix: 36 × {{n_bulletins}} cells | DONE | `outputs/filing_matrix.csv`, app "Filing matrix" |
 | 7-1-7 drafts: {{n_forms}} forms, detection/notification left blank, actions quoted verbatim | DONE (rules) | `outputs/records_717.csv`, `make forms` |
-| Rules vs cheap LLM on early-response actions (25 split rows, cached) | Predictions DONE; accuracy {{k3_rules_f1}} | `outputs/ablation.json`, `make ablation` |
+| Rules vs cheap LLM on early-response actions (25 split rows, cached) | Predictions DONE; rules macro-F1 {{k3_rules_f1}} ($0), LLM macro-F1 {{k3_llm_f1}} (${{k3_llm_cost}}) | `outputs/ablation.json`, `make ablation` |
 | K1 extraction accuracy on 15 held-out rows vs two pdfplumber baselines | {{k1_ours}} | `eval/PREREG.md`, `ground_truth/SPLIT.md` |
-| K2 page-1 header (automated) | {{k2_header_present_pct}} found, {{k2_consistent_pct}} consistent; hand check pending | `outputs/week_headers.csv` |
+| K2 page-1 header (automated) | {{k2_header_present_pct}} found, {{k2_consistent_pct}} consistent (hand check in `eval/RESULTS.md`) | `outputs/week_headers.csv` |
 | K4 start→report interval (a proxy, not 7-1-7) | median {{k4_median}} d over {{k4_n}} clean rows | `outputs/numbers.json` |
 | K5 external date check | {{k5_n_events}} date pairs, descriptive | `eval/RESULTS.md` |
 
@@ -97,7 +97,7 @@ python eval/baseline_naive.py                     # needs data/raw: pdfplumber b
 3. `python eval/baseline_naive.py` — both pdfplumber arms on the 25 SPLIT.md PDFs → `outputs/naive_*.csv`.
 4. A human fills `ground_truth/zainab_irr.csv` (blind), `k1_rows.csv`, `k3_actions.csv`, `k2_headers.csv`
    following `ground_truth/ANNOTATION_GUIDE.md`; `python eval/check_gt.py --k3` must exit 0.
-5. Lane A builds forms + ablation (A9–A11), then `git tag v1.0-freeze` on a clean tree and `make score-holdout`
+5. On a clean tree (with A9–A11 outputs and human labels committed), `git tag v1.0-freeze` and run `make score-holdout`
    (refuses if HEAD is not that tag or if any scored input differs from it).
 
 `make verify-offline` is the judge command. Before the freeze it passes with the K1/K3 keys reported as pending; after `make score-holdout`, `make check-numbers` must pass with nothing pending.
@@ -106,9 +106,8 @@ python eval/baseline_naive.py                     # needs data/raw: pdfplumber b
 1. **The bulletin is not IHIP.** "No outbreak listed in the public bulletin" says nothing about what a State/UT sent to IHIP.
 2. **Dates are proxies.** The bulletin gives "date of start" and "date of reporting" only; detection and notification cannot be separated. For the West Bengal Nipah row the bulletin's start date equals WHO's laboratory-confirmation date, while WHO places symptom onset in late December 2025 (`eval/RESULTS.md`, K5). The start→report interval is therefore not a 7-1-7 interval.
 3. **Survivorship.** Only outbreaks that reached the national bulletin are visible.
-4. **Small blinded eval.** 15 held-out rows (120 field decisions, clustered within rows), 105 action decisions, possibly one annotator. Wilson intervals assume independent decisions and are therefore optimistic.
+4. **Small blinded eval.** 15 held-out rows (120 field decisions, clustered within rows), 105 action decisions, one or two annotators. Wilson intervals assume independent decisions and are therefore optimistic. Disclosure: one sentence of notes text from a likely holdout coordinate (`ec6da44708c58b3d`) was printed during a retired exploratory debugging pass; neither `a/parse.py` nor `a/era_rules.py` was modified afterwards (full log in `STATE.md` and `AI_USAGE.md`).
 5. **A real error we keep:** Kurnool `AP/KUR/2025/38/1735` shows a {{kurnool_interval_days}}-day start→report gap ([bulletin page](https://idsp.mohfw.gov.in/WriteReadData/l892s/805895871763230500.pdf#page=3)); it is kept, flagged, listed in `outputs/interval_outliers.csv`, and excluded from headline numbers.
-
 6. **Disease names are as printed.** `disease_raw` is not normalised (spellings vary), so filter by disease with care.
 7. **Rows are listings.** The same outbreak ID can be listed more than once (a follow-up); listings are not de-duplicated.
 

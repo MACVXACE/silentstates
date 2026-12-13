@@ -19,6 +19,10 @@ def test_demo_prints_table_rows_and_anchor(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "u#page=13" in out and D.KURNOOL_UID in out and "pending / pending" in out
     assert "no outbreak listed" in out and "explorer/matrix.html" in out
+    queue = out.split("Monday-Morning 7-1-7 Review Queue")[1]
+    assert "1. WB/PAR/2026/3/76" in queue and "u#page=13" in queue and "triage disease" in queue
+    assert "records_717/WB-PAR-2026-3-76_" in queue and "make forms)" in queue      # no .docx in tmp outputs
+    assert D.KURNOOL_UID not in queue                                                   # flagged rows never queued
     for banned in ("did not report", "silent state", "failed to report", "detection delay", "weeks late"):
         assert banned not in out.lower()
 

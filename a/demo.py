@@ -3,8 +3,10 @@
     python -m a.demo --outputs outputs
 
 Prints the headline table (from outputs/numbers.json, the same source as README), the West Bengal Nipah row and the
-Kurnool interval outlier with their #page=N links, and the local path of explorer/matrix.html.
-Standard library only, so it starts fast on a fresh clone.
+Kurnool interval outlier with their #page=N links, the Monday-Morning 7-1-7 Review Queue (A9: top 5 clean rows by
+triage disease / fatal / start->report > 7 d or late-reported, with #page=N links and .docx paths), and the local
+path of explorer/matrix.html. Before the v1.0-freeze tag the queue hides rows from the held-out bulletins listed in
+ground_truth/SPLIT.md (blinding). Standard library plus the a.fill_717/a.matrix helpers (no PDF libraries).
 """
 import argparse
 import csv
@@ -12,6 +14,9 @@ import json
 import sys
 import time
 from pathlib import Path
+
+from a.fill_717 import docx_name, holdout_shas, review_queue, signals
+from a.matrix import load_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 NIPAH = ("West Bengal", "nipah", 2026, 3)          # state, disease substring, bulletin year, epi week
@@ -81,6 +86,31 @@ def show_row(title, found, note):
     print(f"  {note}")
 
 
+def why(r):
+    s = signals(r)
+    out = ["triage disease"] * s["priority"] + [f"deaths {r['deaths']}"] * s["fatal"]
+    if s["delayed"]:
+        out.append("late-reported section" if r["section"] == "late_reported"
+                   else f"start→report {r['interval_days_proxy']} d")
+    return ", ".join(out)
+
+
+def show_queue(out_dir, n=5):
+    hidden = holdout_shas(ROOT / "ground_truth" / "SPLIT.md")
+    q = review_queue(load_rows(out_dir / "outbreaks.csv"), n=n, exclude_shas=hidden)
+    print(f"\nMonday-Morning 7-1-7 Review Queue (top {n} clean rows: triage disease / fatal / start→report > 7 d "
+          "or late-reported)")
+    for i, r in enumerate(q, 1):
+        p = r["provenance"]
+        path = out_dir / "records_717" / docx_name(r)
+        print(f" {i}. {r['uid_raw']} | {r['state']} / {r['district']} | {r['disease_raw']} | "
+              f"bulletin {p['bulletin_year']} Wk {p['epi_week_last']} | {why(r)}")
+        print(f"    {p['page_anchor']}")
+        print(f"    {path}" + ("" if path.exists() else "  (run make fetch && make forms)"))
+    print(f"  Pre-fills only: detection/notification blank, human review required. Rows from the {len(hidden)} "
+          "held-out bulletins are hidden until the v1.0-freeze tag.")
+
+
 def main(argv=None):
     t0 = time.perf_counter()
     ap = argparse.ArgumentParser(description="SilentStates offline demo")
@@ -103,6 +133,7 @@ def main(argv=None):
              "Detection and notification dates are not separable in the bulletin: human review required.")
     show_row("Interval outlier kept and flagged (excluded from headline numbers)", kurnool,
              "Listed in outputs/interval_outliers.csv.")
+    show_queue(out)
 
     html = ROOT / "explorer" / "matrix.html"
     print(f"\nFiling matrix explorer: file://{html}" + ("" if html.exists() else "  (not built yet)"))

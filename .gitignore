@@ -5,3 +5,5 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 .env
+# A9: filled 7-1-7 forms embed the official template (licence unverified); regenerate with make fetch && make forms
+outputs/records_717/

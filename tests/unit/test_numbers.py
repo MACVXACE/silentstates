@@ -65,3 +65,14 @@ def test_main_writes_json(tmp_path):
 @pytest.mark.parametrize("key", ["n_forms", "k1_ours", "k3_kappa", "freeze_commit"])
 def test_lane_b_and_shift2_keys_are_not_computed_here(key):
     assert key not in N.compute([row("Kerala", interval=1)], [header()])
+
+
+def test_n_forms_counts_records_717_rows(tmp_path):
+    from a.parse import HEADER_FIELDS, OUTBREAK_FIELDS, write_csv
+    write_csv(tmp_path / "outbreaks.csv", [row("Kerala", interval=1)], OUTBREAK_FIELDS)
+    write_csv(tmp_path / "week_headers.csv", [header()], HEADER_FIELDS)
+    N.main(["--outputs", str(tmp_path)])
+    assert json.loads((tmp_path / "numbers.json").read_text())["n_forms"] is None     # no records_717.csv yet
+    (tmp_path / "records_717.csv").write_text("row_id,x\na,1\nb,2\n")
+    N.main(["--outputs", str(tmp_path)])
+    assert json.loads((tmp_path / "numbers.json").read_text())["n_forms"] == 2

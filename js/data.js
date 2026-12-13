@@ -14,7 +14,16 @@ export const SOURCE = {
 };
 
 async function fetchDataset() {
-  const res = await fetch(SOURCE.url, { cache: "no-cache" });
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 12000);
+  let res;
+  try {
+    res = await fetch(SOURCE.url, { cache: "no-cache", signal: ac.signal });
+  } catch (err) {
+    clearTimeout(timer);
+    throw err.name === "AbortError" ? new Error("Timed out loading sample data") : err;
+  }
+  clearTimeout(timer);
   if (!res.ok) throw new Error(`Could not load ${SOURCE.url} (HTTP ${res.status})`);
   return res.json();
 }

@@ -23,12 +23,22 @@ After the labels are committed there are no commits under `a/`, `scripts/` or `t
 **Freeze (Varun):**
 ```bash
 git status --short                                   # must be empty
+python3 eval/check_gt.py --k3                       # must exit 0 (all labels complete) before tagging
 git tag v1.0-freeze && make score-holdout && make check-numbers
-make docs                                            # README/SCRIPT now show the scored values or the demoted sentence
+grep -n "Verdict\|K3 verdict\|Gate:" eval/RESULTS.md  # read the PREREG §1 verdicts (see below) BEFORE make docs
+make docs                                            # fills the scored values into README/SCRIPT (it does not apply demotions)
 git add eval/RESULTS.md eval/holdout_scores.jsonl outputs/numbers.json README.md demo/SCRIPT.md
 git commit -m "Score holdout at v1.0-freeze"
 git push origin main --tags
 ```
+
+**Demotions are a human step.** `scripts/render_docs.py` only substitutes numbers. If `eval/RESULTS.md` says:
+- K1 `DEMOTED: ours < 0.90`: move K1 to LIMITATIONS with the error taxonomy (PREREG §1), in `docs/README.src.md` and `docs/SCRIPT.src.md`.
+- K1 `DEMOTED: delta < 10 pp or CIs overlap`: say "comparable to a tuned baseline" in the sources, and lead with the World delta.
+- `Gate: κ < 0.6`: say "action labels are not reliable enough to score" in the sources, not the two F1 values.
+- K3 `no meaningful difference`: say "no meaningful difference; we ship rules (free, deterministic)".
+
+Then `make docs check-numbers docs-check`, and commit the sources together with the rendered files.
 
 **Known limits Lane A carries into the submission:**
 - the parser is rule-based;

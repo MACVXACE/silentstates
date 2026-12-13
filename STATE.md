@@ -549,6 +549,8 @@ make: *** [ablation] Error 1
 ```
 
 ## Next
+> **Superseded (13 Dec, pre-freeze audit):** A10 live run, A11 and A12 are done (commits deaff7b, ee0a5db, 4660924); the SCRIPT 0:12 note was replaced by the rendered 2:30 script. Current open items: "Pre-freeze audit" at the end of this file.
+
 - **Varun, in your own shell (network):** `export GEMINI_API_KEY=…` then `make ablation-live`, then `make ablation` (offline replay must be green). Commit `outputs/llm_cache.jsonl`, `outputs/ablation.json`, `outputs/records_717_rules.csv` and `outputs/records_717_llm.csv`, and paste both stdouts here. If the model id returns 404, re-run with `--model <id>`: the cache key includes the model.
 - Then A11 (`make all && make verify-offline`) and A12 (HANDOFF.md, push).
 - Keep `outputs/numbers.json` merge-only: `make numbers` rewrites only the Lane A keys.
@@ -804,3 +806,58 @@ Notes text that appeared in this agent's context on 2026-12-13 (debugging prints
 3. M0 pre-registration commit (Zainab's files are not in this repo; brief §6.10). Decide D1–D12, plus the 13-bulletin exposure above.
 4. `[VERIFY]` sweep, `[SNAPSHOT URL]`, Telangana re-check.
 5. Freeze per brief §4.7. Then `make docs` so README shows the scored values.
+
+## Pre-freeze audit (2026-12-13, 12:35–13:30 IST; Claude in Varun's session; base 59e6e95)
+### Frozen paths (`a/`, `scripts/`, `tools/`, `eval/`, scored `outputs/`): 0 P0 defects, nothing changed
+- **UID prefix vs State column:** 35 rows have a UID prefix that names another State (28 outside SPLIT bulletins were inspected; 7 inside SPLIT bulletins were counted only). Every inspected case is in the **source PDF**, checked from the UID/State/District columns only (no notes text read):
+  - prefix typos where the district code matches the printed district (`WB/UDU` = Udupi, Karnataka; `JK/HAZ` = Hazaribagh, Jharkhand; …);
+  - 2025 wk17 (`83738128151750661230.pdf`, p9, p15): `KT/CHI/…719` is printed beside Kerala / Ernakulam, and `UP/BAS/…735` beside Kerala / Malappuram;
+  - 2025 wk20 (`46878165591752552468.pdf`): from p5 on, the UID column is shifted down by one row against the other columns (`GJ/MAH/2025/20/832` is printed beside Jammu and Kashmir / Baramulla).
+  The parser follows the rule (state from the State column) and is correct. This is disclosed as README limitation 8. No repair (it would need a UID-repair rule and a re-score).
+- Counts: quality clean 6902 / flagged 104; clean rows with empty state 0; row_id unique; records_717 780 rows, all clean, detection/notification blank in all; rules/llm 25 rows each, 7 actions each; ablation 25/25 cached, 0 parse failures, 97 spans kept, 0 rejected, cost_usd 0.0; coordinates 25/25 mapped, IRR uid 10/10.
+- HOSTILE #11 on `WB-PAR-2026-3-76_e42c3d855a49172d.docx`: page-1 stamp red bold; detection/notification blank; 5 quoted ERA spans, all verbatim in action_text.
+- Offline guard (HEAD version, 9 tests pass): TCP connect/connect_ex and DNS blocked, proxies dropped. P2, not fixed: UDP `sendto` without `connect` is not intercepted; nothing in the repo uses it.
+- eval/: Wilson, κ (undefined → None), F1/macro-F1 (undefined actions excluded and counted), K1 alignment and verdict order, and the dirty check all match PREREG §1. Two gaps remain:
+  - P1 (procedural): demotions are not rendered automatically. `render_docs.py` only substitutes numbers, and HANDOFF wrongly said it renders "the demoted sentence". HANDOFF now has the human verdict step.
+  - P2: a K3 gold row whose uid aligns to a different parsed row than the A10 coordinate mapping gets no prediction and counts as wrong. IRR uid match 10/10 makes this unlikely.
+
+### Non-frozen fixes (this commit)
+- `explorer/timeline_card.html`: banner "Hand-verified from the bulletin pages (PDF pages 13–14) by Varun Bajpai on 2026-12-13." (Varun's attestation). Links to `#page=13` (table row) and `#page=14` (notes); footer updated. The agent rendered p14 to `/tmp/nipah_p14.png`. All three quotes are on p14 (the 4 Jan sentence starts at the foot of p13).
+- `docs/README.src.md` (→ `make docs`):
+  - the card is hand-verified, with both page links;
+  - the eval-tests command now sets `PYTHONPATH=tools/offline_guard:.` (without it the guard is not loaded);
+  - added limitation 8 (UID vs State column).
+- `docs/SCRIPT.src.md` 0:37: "notes on the same page" → "notes for the same row" (the notes are on the next page).
+- `AI_USAGE.md`: card verification is now pages 13–14; Zainab's labelling is marked in progress (it was stated as done).
+- `PRIOR_ART_AUDIT.md`: the stale "human has not yet re-opened" header now matches `checked_by`; S·P·L is marked as added to README §02; open questions 4–5 are marked resolved (2–3 still open).
+- `HOSTILE_CHECKLIST.md`: #13 now says 15 items (README §02 lists 15); #17 now says pages 13–14.
+- `HANDOFF.md`: freeze steps now run `check_gt --k3` first, add the verdict read-out, and list the demotion rules as a human step before `make docs`.
+- `ground_truth/ANNOTATION_GUIDE.md`: P1 ERA-name check marked done. This file is in SCORED_PATHS, so it is committed before the labels and the tag.
+
+### Verification (real stdout, after fixes)
+```
+make verify-offline                       -> exit 0
+  check-schema: 0 errors
+  221 passed, 5 warnings in 2.06s          (tests/unit)
+  10 passed, 1 skipped, 5 warnings         (explorer/tests)
+  ablation-check: identical to committed outputs (timing ignored)
+  eval --all: ... merged keys into outputs/numbers.json: k5_n_events; ground truth OK
+  check-numbers: 0 errors, 11 pending (allowed) -> OK
+  OK   README.md vs docs/README.src.md
+  OK   demo/SCRIPT.md vs docs/SCRIPT.src.md
+  demo: done in 0.20 s
+pytest eval/tests                         -> 36 passed (exit 0)
+make test-golden                          -> 32 passed (exit 0)
+eval/audit_outputs.py                     -> audit_outputs: 0 invariant(s) violated (20 checked; exit 0)
+eval/check_gt.py --k3                     -> check_gt: 3 problem(s) (exit 1: zainab_irr 0/10, k1_rows 0/15, k3_actions 0/15 pending)
+HOSTILE #6 0 | #7 pdf 0, docx 0 | #8 0 | #16 0 and 0 | secret scan (tracked + history) 0
+serve.py: /api/summary, /api/quality, /api/evidence?row_id=e42c3d855a49172d, /api/download/records_717.csv -> 200; Host: evil.example -> 403
+headless Chrome, external DNS forced to fail: /, #/matrix, #/quality, #/records, timeline_card.html -> 0 console messages, 0 failed loads
+outputs/*.json, outputs/*.csv, eval/RESULTS.md byte-identical before/after verify-offline
+```
+
+### Still open (humans), in order
+1. Zainab commits `zainab_irr.csv`, `k1_rows.csv`, `k3_actions.csv` (and `k2_headers.csv`); `python3 eval/check_gt.py --k3` exits 0.
+2. `make eval` → `git status --short` empty → `git tag v1.0-freeze` → `make score-holdout` → read the K1/K3 verdicts and the κ gate in RESULTS.md (HANDOFF "Demotions") → `make docs` → `make check-numbers` (strict) → commit, push with tags.
+3. Fresh clone in `/tmp/ss-judge`, clean venv: `make verify-offline`.
+4. HOSTILE #9: the Telangana figure in the README is from the 12 Dec bulletin. Re-check it within 24 h of submission. #15: the video.

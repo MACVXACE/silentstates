@@ -49,9 +49,10 @@ a recommendation or plan is `0`. Do not infer an action from the disease or stat
 | ERA6_risk_comm_engagement | health education, awareness, IEC, community meetings |
 | ERA7_coordination_mechanism | coordination with other departments/agencies, meetings of a committee, joint team |
 
-These seven names follow `schema.json` (`form_717.early_response_actions`). Lane A's P1 task to verify them against
-the 7-1-7 Assessment Tool v.2 wording is still open (PLAYBOOK P1); if the official list differs, record the
-difference before labelling K3 and do not rename columns silently (that is a schema change for both lanes).
+These seven names follow `schema.json` (`form_717.early_response_actions`). Lane A's P1 task is done: the
+official 7-1-7 Assessment Tool v.2 milestone table rows 5–11 match ERA1–ERA7 verbatim and in order (template
+sha256 `65a87447…`; STATE.md "P1"), and `a/fill_717.py:template_ok()` re-checks this on every `make forms`.
+Do not rename columns silently (that is a schema change for both lanes).
 
 ## Integrity rules
 - Do not open `outputs/outbreaks.csv`, `outputs/naive_*.csv` or any form while labelling.

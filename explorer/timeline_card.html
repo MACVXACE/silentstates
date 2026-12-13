@@ -13,6 +13,7 @@
   h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin: 28px 0 10px; }
   .sub { color: var(--muted); margin: 0 0 18px; }
   .banner { border: 1.5px dashed var(--warn); background: var(--warnbg); color: #5c4200; padding: 12px 14px; border-radius: 10px; margin-bottom: 20px; }
+  .banner.verified { border: 1.5px solid #2f8a4a; background: #eaf6ee; color: #1d4d2c; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -30,17 +31,12 @@
 </head>
 <body>
 <main>
-  <div class="banner" id="status"><b>DRAFT, not yet hand-verified.</b> Before this card is shown in the demo, a person must:
-    <ol style="margin:6px 0 0 18px; padding:0">
-      <li>open page 13 of the source PDF;</li>
-      <li>confirm every quote and date below;</li>
-      <li>replace this banner with "Hand-verified from the bulletin page by &lt;name&gt; on &lt;date&gt;".</li>
-    </ol>
-    The quotes were copied from <code>outputs/outbreaks.csv</code> (parser output, row <code>e42c3d855a49172d</code>), not from the PDF.</div>
+  <div class="banner verified" id="status"><b>Hand-verified from the bulletin pages (PDF pages 13–14) by Varun Bajpai on 2026-12-13.</b>
+    Table fields: <a href="https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=13" target="_blank" rel="noopener noreferrer">PDF page 13</a> (row <code>WB/PAR/2026/3/76</code>). The notes continue onto <a href="https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=14" target="_blank" rel="noopener noreferrer">PDF page 14</a>, where all three dated quotes below were checked word for word (the 4 Jan sentence starts at the foot of page 13).</div>
 
   <h1>What the table says, and what the notes on the same page say</h1>
   <p class="sub">IDSP weekly outbreak bulletin, 2026 week 3 · <code>WB/PAR/2026/3/76</code> · West Bengal, 24 Paraganas North · Nipah Virus · 2 cases, 1 death ·
-    <a href="https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=13" target="_blank" rel="noopener noreferrer">source page 13</a></p>
+    <a href="https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=13" target="_blank" rel="noopener noreferrer">table row, page 13</a> · <a href="https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=14" target="_blank" rel="noopener noreferrer">notes, page 14</a></p>
 
   <div class="card">
     <table>
@@ -74,7 +70,7 @@
     <li>It doesn't measure anything about detection or notification timeliness, and doesn't judge any 7-1-7 target.</li>
     <li>It is one hand-checked example. It is not the output of an extractor. Automating this is a separate, pre-registered study that has not been run.</li>
   </ul>
-  <p class="foot">Static page: no scripts, no external resources. Bulletin text © its publisher (NCDC, IDSP); quoted for verification. Row provenance: PDF sha256 <code>7706df3ded43b5971c3ccbb72ffb7f7e241c632c1547d27c9a6e4fd9f813f2eb</code>, page 13.</p>
+  <p class="foot">Static page: no scripts, no external resources. Bulletin text © its publisher (NCDC, IDSP); quoted for verification. Row provenance: PDF sha256 <code>7706df3ded43b5971c3ccbb72ffb7f7e241c632c1547d27c9a6e4fd9f813f2eb</code>, table row on page 13, notes continued on page 14.</p>
 </main>
 </body>
 </html>

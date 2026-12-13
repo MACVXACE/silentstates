@@ -74,7 +74,7 @@ One public source (145 PDFs), one parser, one official form. The extraction meth
 | Early-response actions, 105 blind decisions | rules F1 *pending: scored once at `v1.0-freeze` from held-out human labels* ($0) | cheap LLM F1 *pending: scored once at `v1.0-freeze` from held-out human labels* ($*pending: scored once at `v1.0-freeze` from held-out human labels*) |
 
 ## One example the table hides (hand-verified card)
-For the West Bengal Nipah row in the 2026 week 3 bulletin, the printed "Date of Start" is 13 Jan 2026. That matches WHO DON593's lab-confirmation date; WHO puts symptom onset in late December 2025 (K5). The notes on the same bulletin page record separate, dated events. They are shown with their exact text in [`explorer/timeline_card.html`](explorer/timeline_card.html), which a person checks against PDF page 13 before it is shown.
+For the West Bengal Nipah row in the 2026 week 3 bulletin, the printed "Date of Start" is 13 Jan 2026. That matches WHO DON593's lab-confirmation date; WHO puts symptom onset in late December 2025 (K5). The row's notes, which continue onto the next PDF page, record separate, dated events. They are shown with their exact text in [`explorer/timeline_card.html`](explorer/timeline_card.html), hand-verified by Varun Bajpai against PDF pages 13–14 ([table row](https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=13), [notes](https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=14)) on 2026-12-13.
 
 Pulling such dates out automatically is a separate study. Its protocol is being written for pre-registration before any test bulletin is read, and the study has not been run, so no automated output is shown here.
 
@@ -85,7 +85,7 @@ pip install -r requirements.txt
 make verify-offline                               # offline, committed outputs only (the judge command)
 make docs                                         # re-render README.md and demo/SCRIPT.md from docs/*.src.md + numbers.json
 python explorer/build_matrix.py                   # rebuilds explorer/matrix.html (offline)
-SILENTSTATES_OFFLINE=1 python -m pytest eval/tests -q
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python -m pytest eval/tests -q
 python eval/check_gt.py --k3 --allow-pending      # ground-truth integrity (prints no label values)
 python eval/audit_outputs.py                      # provenance / duplicate / raw-vs-normalised / matrix reconciliation audit
 make eval                                         # eval/RESULTS.md (holdout-safe) + numbers.json merge
@@ -111,5 +111,6 @@ python eval/baseline_naive.py                     # needs data/raw: pdfplumber b
 5. **A real error we keep:** Kurnool `AP/KUR/2025/38/1735` shows a 203-day start→report gap ([bulletin page](https://idsp.mohfw.gov.in/WriteReadData/l892s/805895871763230500.pdf#page=3)); it is kept, flagged, listed in `outputs/interval_outliers.csv`, and excluded from headline numbers.
 6. **Disease names are as printed.** `disease_raw` is not normalised (spellings vary), so filter by disease with care.
 7. **Rows are listings.** The same outbreak ID can be listed more than once (a follow-up); listings are not de-duplicated.
+8. **Printed UIDs can disagree with the printed State and District.** Some UIDs carry another State's prefix (e.g. `WB/UDU/…` printed beside Karnataka / Udupi), and in one bulletin the UID column is shifted by one row against the other columns from page 5 on ([2025 week 20, page 5](https://idsp.mohfw.gov.in/WriteReadData/l892s/46878165591752552468.pdf#page=5)). SilentStates takes the state from the State column as printed and does not repair UIDs, so such rows keep the printed UID.
 
 How AI was used: [`AI_USAGE.md`](AI_USAGE.md).

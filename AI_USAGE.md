@@ -20,8 +20,8 @@ Updated 2026-12-13 covering Lane A, Lane B, the integration pass, and the K3 LLM
 - **No held-out PDFs opened by AI:** Held-out evaluation pages were never opened by Lane A or Lane B agents.
 
 ## What humans ran and verified
-- **Varun:** Hand-labelled `ground_truth/varun_irr.csv` (10 IRR rows) before `a/parse.py` existed; ran `make fetch`, `make parse`, `make matrix`, `make forms`, `make ablation-live`, and `make verify-offline` locally; opened and verified prior-art links (`PRIOR_ART_AUDIT.md §5`) and the West Bengal Nipah `.docx` form; verified `explorer/timeline_card.html` against PDF page 13 before demo use.
-- **Zainab:** Independent blind human labelling (`zainab_irr.csv`, `k1_rows.csv`, `k3_actions.csv`, `k2_headers.csv`) and review of `PRIOR_ART_AUDIT.md` / `k5_external.csv`.
+- **Varun:** Hand-labelled `ground_truth/varun_irr.csv` (10 IRR rows) before `a/parse.py` existed; ran `make fetch`, `make parse`, `make matrix`, `make forms`, `make ablation-live`, and `make verify-offline` locally; opened and verified prior-art links (`PRIOR_ART_AUDIT.md §5`) and the West Bengal Nipah `.docx` form; hand-verified `explorer/timeline_card.html` against PDF pages 13–14 (table row on 13, notes and all three dated quotes on 14) on 2026-12-13; the AI agent rendered page 14 and printed the page text next to the card's quotes for that check.
+- **Zainab:** Independent blind human labelling (`zainab_irr.csv`, `k1_rows.csv`, `k3_actions.csv`, `k2_headers.csv`; in progress at the time of writing: `python eval/check_gt.py --k3` reports the label status) and review of `PRIOR_ART_AUDIT.md` / `k5_external.csv`.
 - **Reproducibility:** Second-machine reproduction confirmed 145/145 PDF SHA-256 matches, 32/32 golden tests on real PDFs, and byte-identical re-parse of all committed CSV outputs (`eval/REPRODUCE.md`).
 
 ## Blinding disclosure

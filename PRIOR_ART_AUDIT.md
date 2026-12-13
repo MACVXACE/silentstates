@@ -2,8 +2,8 @@
 
 Lane B (PLAYBOOK B6). Searches were run on **2026-12-13** by an AI agent (Claude, see `AI_USAGE.md`) with a web-search
 tool and page fetches. Many fetches returned a cached copy; where the tool reported a retrieval time it is noted.
-**A human has not yet re-opened these sources.** Treat every row as "agent-read, human check pending" until the
-`checked_by` column is filled.
+The README items were then re-opened by a human (Varun Bajpai, 2026-12-13; `checked_by` in §4 and decisions in §5).
+Rows not named in §5 remain as the agent read them.
 
 Rules applied: every claim below is quoted or paraphrased from the linked primary source; unverified claims were resolved or deleted in §5.
 "Not found" means "not found in these searches", never "does not exist".
@@ -50,7 +50,7 @@ Rules applied: every claim below is quoted or paraphrased from the linked primar
 | **Extend** | [docs.extend.ai](https://docs.extend.ai/overview.md) | Hosted document-processing platform (parse, extract to JSON, classify, split). Citations/confidence not stated on the page. | Adjacent; same as above. |
 | **Biobot Analytics** | [biobot.io/about](https://biobot.io/about/) | Wastewater epidemiology. | Different signal entirely; adjacent only. |
 | **NCDC / IDSP completeness** | [NCDC IDSP page](https://ncdc.mohfw.gov.in/includes/About/CentresAndDivision/IDSP.php) | IHIP reporting-unit completeness 1 Apr 2025–31 Mar 2026: **S 78.31 %, P 82.01 %, L 83.40 %**; also 1 Apr–31 Aug 2026: S 81.97 %, P 76.50 %, L 76.85 %. Weekly outbreak reporting incl. NIL is mandated. | Confirms CLAUDE.md's figures. The page does **not** mention sharing with the PMO → README sentence deleted (13 Dec sweep). |
-| **S·P·L Reporting Monitor** | [surveillance-analysis.github.io](https://surveillance-analysis.github.io/) | District IHIP S/P/L completeness dashboard from user-uploaded IHIP exports; operator not named. | New, not in README's list. Measures facility reporting, not bulletin listing. Should be added to README §02. |
+| **S·P·L Reporting Monitor** | [surveillance-analysis.github.io](https://surveillance-analysis.github.io/) | District IHIP S/P/L completeness dashboard from user-uploaded IHIP exports; operator not named. | Added to README §02 (item 15). Measures facility reporting, not bulletin listing. |
 | **WHO DON593** | [WHO DON593](https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON593), 30 Jan 2026 (rev. 31 Jan) | Two confirmed NiV cases, Barasat, North 24 Parganas; onset "late December 2025"; NIV Pune confirmation 13 Jan; IHR notification to WHO 26 Jan. | K5 anchor (`ground_truth/k5_external.csv`). The bulletin's "date of start" (13 Jan) equals the lab-confirmation date, not onset. |
 
 ## 3. What may be claimed (and what may not)
@@ -68,10 +68,10 @@ Must not claim:
 ## 4. Open questions
 
 1. Telangana Nipah counts conflict: Siasat (9 Dec 2026, 10:35 IST, updated 17:24) reports a toll of 7 including unconfirmed deaths, its own meta description says 6; BEACON's headline says six cases including five deaths (page body did not load). Resolved 13 Dec 2026: Telangana DPHFW daily bulletin of 12 Dec 2026 (via Telangana Today) reports 7 confirmed positive cases, 5 deaths, and 579 contacts under surveillance.
-2. Licence of the 7-1-7 Assessment Tool .docx (still gitignored).
-3. Epi Archive's country list and current status.
-4. Mardan (KP, Pakistan) 7-1-7 evaluation: found later on 13 Dec (§5).
-5. EpiClim affiliation; Frieden et al. author list for the 2021 Lancet paper.
+2. Licence of the 7-1-7 Assessment Tool .docx: still unverified, so the file stays gitignored and is never committed.
+3. Epi Archive's country list and current status: still open; README claims nothing about India coverage.
+4. Mardan (KP, Pakistan) 7-1-7 evaluation: resolved 13 Dec (PreventionWeb 105326, §5).
+5. EpiClim affiliation and the Frieden et al. author list: resolved in §2 (arXiv v2 HTML; PMC9636000). README claims no EpiClim affiliation.
 
 | checked_by (human) | date |
 |---|---|

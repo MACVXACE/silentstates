@@ -378,7 +378,7 @@ def git_head_and_tag(root):
 
 
 SCORED_PATHS = ["a", "scripts", "eval", "outputs/outbreaks.csv", "outputs/naive_default.csv", "outputs/naive_tuned.csv",
-                "outputs/records_717.csv", "outputs/records_717_llm.csv", "outputs/ablation.json", "ground_truth"]
+                "outputs/records_717.csv", "outputs/records_717_rules.csv", "outputs/records_717_llm.csv", "outputs/ablation.json", "ground_truth"]
 
 
 def scored_inputs_dirty(root):

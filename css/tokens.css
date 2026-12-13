@@ -1,0 +1,78 @@
+/* SilentStates design tokens: light, paper-white, ink-black. One place for colour, type, space, motion. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-raise: #ffffff;
+  --fill: #ececec;          /* grey panels */
+  --fill-2: #f4f4f3;        /* pills, rows inside panels */
+  --surface: #ffffff;       /* white cards inside grey panels */
+  --surface-2: #f7f7f6;
+  --surface-3: #efefee;
+  --line: rgba(26, 26, 26, 0.08);
+  --line-2: rgba(26, 26, 26, 0.13);
+  --line-3: rgba(26, 26, 26, 0.24);
+  --rule: #e6e6e6;          /* full-bleed section hairlines */
+
+  --text: #1a1a1a;
+  --text-2: #5d6256;
+  --text-3: #8f8a83;
+  --text-inv: #ffffff;
+
+  --paper: #ffffff;
+  --paper-ink: #1d1c19;
+
+  /* data roles (light mode, validated: CVD dE 26.6; orange < 3:1 so legend + table view always present) */
+  --data-current: #257de0;
+  --data-late: #f47230;
+  --data-none: #e4e4e2;
+  --data-empty: #f4f4f3;
+  --seq-1: #b6d5f8;
+  --seq-2: #84b9f3;
+  --seq-3: #519ced;
+  --seq-4: #2370cd;
+  --seq-5: #0f4a96;
+
+  /* evidence marker: highlighter amber, only for source evidence */
+  --mark: #e8962e;
+  --mark-soft: rgba(232, 150, 46, 0.12);
+  --mark-line: rgba(232, 150, 46, 0.55);
+  --mark-ink: #8a4f00;
+
+  --ok: #2fa36b;
+  --warn: #e8962e;
+  --serious: #c2410c;
+  --crit: #8a2a20;
+
+  --f-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --f-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --f-quote: "Newsreader", "Iowan Old Style", Georgia, serif;
+
+  --t-xs: 0.75rem;
+  --t-sm: 0.8125rem;
+  --t-md: 0.9375rem;
+  --t-lg: 1.0625rem;
+  --t-xl: 1.25rem;
+  --fs-h1: clamp(40px, min(4.9vh, 3.4vw), 68px);
+  --fs-h2: clamp(30px, 3.06vw, 46px);
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 144px;
+  --gutter: clamp(16px, 1.667vw, 24px);
+  --side: clamp(20px, 4.45vw, 64px);
+  --sec-pad: clamp(56px, 5.6vw, 80px);
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+
+  --shadow-pop: 0 1px 2px rgba(0,0,0,0.04), 0 12px 32px -12px rgba(0,0,0,0.18), 0 0 0 1px var(--line);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --dur: 180ms;
+  --maxw: 1312px;
+  --focus: 0 0 0 2px #fff, 0 0 0 4px #257de0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}

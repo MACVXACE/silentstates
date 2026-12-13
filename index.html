@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SilentStates · Outbreak bulletins, traced to the page (motion edition)</title>
+<meta name="description" content="SilentStates turns India's weekly IDSP outbreak bulletins into structured records linked to their source page, a jurisdiction-by-week matrix, and draft 7-1-7 forms for human review.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/InterTight-300_500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Inter-400_700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/landing.css">
+<link rel="stylesheet" href="css/system.css">
+<link rel="stylesheet" href="css/experience.css">
+</head>
+<body class="landing">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="nav-inner">
+    <a class="brand" href="./" aria-label="SilentStates home"><span data-brand></span>SilentStates</a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#evidence">Evidence</a></li>
+      <li><a href="#matrix">Matrix</a></li>
+      <li><a href="#drafts">7-1-7 drafts</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#run">Run it</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="app.html">Open workspace</a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12M2 11h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO + 3D STORY: real bulletin pages orbit the headline, gather into one cluster, fall into a glass lens
+       tinted with the matrix colours, and the lens settles beside the statement. -->
+  <section class="hero story" id="story" aria-labelledby="hero-title">
+    <div class="story-pin" id="story-pin">
+      <div class="scene" id="scene" aria-hidden="true">
+        <div class="ring" id="ring">
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p2.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p2.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p3.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p3.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p1.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p4.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p4.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p5.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p5.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p6.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p6.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p7.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p7.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p8.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p8.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p9.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p9.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p10.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p10.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p11.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p11.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p12.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p1.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p12.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p13.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p13.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p14.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p14.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p15.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p15.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p16.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p16.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p17.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p17.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p18.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p19.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p20.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p21.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p22.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p23.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p1.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p2.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p2.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p3.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p3.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p4.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p4.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p5.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p5.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p6.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p6.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p7.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p7.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p8.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p8.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p9.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p9.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p10.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p1.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p10.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p11.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p11.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p12.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p12.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p13.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p13.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p14.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p14.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p15.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p15.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p16.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        <div class="card3d"><img src="assets/thumbs/7706df3ded43-p16.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
+        </div>
+      </div>
+      <div class="hero-copy" id="hero-copy">
+        <p class="hero-note">India · IDSP weekly outbreak bulletins · 2024–2026</p>
+        <h1 class="hero-title" id="hero-title">Every outbreak line, traced to its page.</h1>
+        <p class="hero-sub">SilentStates reads the weekly outbreak bulletins India publishes as PDFs and turns each listed outbreak into a structured record.</p>
+        <div class="cmdbox">
+          <span class="cmdbox-k">Run it locally</span>
+          <code id="cmd-hero">git clone -b gh-pages --depth 1 https://github.com/MACVXACE/silentstates silentstates-site &amp;&amp; python3 -m http.server 8082 --directory silentstates-site</code>
+          <button class="cmdbox-b" type="button" data-copy="cmd-hero">Copy <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        </div>
+        <p class="hero-links"><a href="app.html">Open the workspace</a><span aria-hidden="true">·</span><a href="#how">See a bulletin become a record</a></p>
+      </div>
+      <div class="lens-wrap" id="lens-wrap" aria-hidden="true">
+        <div class="lens" id="lens"><i class="lens-glow"></i><i class="lens-body"></i><i class="lens-cells"></i><i class="lens-irid"></i><i class="lens-spec"></i></div>
+      </div>
+      <div class="statement" id="statement">
+        <p><b>Every record</b> keeps a link to the exact page it came from, so a person can check it before anyone relies on it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts-band" aria-label="Key figures">
+    <div class="wrap facts" role="list">
+      <div class="fact" role="listitem"><span class="fact-n num">145</span><span class="fact-l">weekly bulletins parsed, 2024–2026</span></div>
+      <div class="fact" role="listitem"><span class="fact-n num">7,006</span><span class="fact-l">outbreak rows, each with a page link</span></div>
+      <div class="fact" role="listitem"><span class="fact-n num">780</span><span class="fact-l">draft 7-1-7 forms, all marked for review</span></div>
+      <div class="fact fact-open" role="listitem"><span class="fact-n">Not yet</span><span class="fact-l">measured: field accuracy. Reference labels are in progress.</span></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS: four steps, each with a small working mock-up, then one real line followed on a large stage -->
+  <section class="section" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 class="big-h" id="how-h"><span class="dim">From a PDF page to a record you can check,</span><br>one outbreak line at a time</h2>
+      <ol class="steps">
+        <li class="step"><button type="button" class="step-btn" data-go="1">
+          <span class="step-n">01</span><span class="step-t">Read the weekly bulletin</span>
+          <span class="step-d">Each week IDSP publishes a PDF listing outbreaks by state and district.</span>
+          <span class="step-stage s1"><span class="fan"><img src="assets/thumbs/7706df3ded43-p1.jpg" alt="" width="360" height="278"><img src="assets/thumbs/7706df3ded43-p2.jpg" alt="" width="360" height="278"><img src="assets/thumbs/7706df3ded43-p3.jpg" alt="" width="360" height="278"></span><span class="pill">2026 · week 3 · 17 pages</span></span>
+        </button></li>
+        <li class="step"><button type="button" class="step-btn" data-go="2">
+          <span class="step-n">02</span><span class="step-t">Anchor each outbreak line</span>
+          <span class="step-d">Rows are found from the printed unique ID, so a row split across pages is joined.</span>
+          <span class="step-stage s2"><span class="mini-card"><span class="mc-h">Unique ID <em>found in column 1</em></span><span class="uid"><b>AP</b><b>PAP</b><b>2026</b><b>3</b><b>56</b></span><span class="uid-k"><i>state</i><i>district</i><i>year</i><i>week</i><i>serial</i></span></span></span>
+        </button></li>
+        <li class="step"><button type="button" class="step-btn" data-go="3">
+          <span class="step-n">03</span><span class="step-t">Structure every field</span>
+          <span class="step-d">Ten printed columns become typed fields, kept beside the text as printed.</span>
+          <span class="step-stage s3"><span class="mini-card"><span class="mc-h">Record <em>page 3</em></span><span class="row"><i></i>Disease<b>Measles</b></span><span class="row"><i></i>Cases · deaths<b>4 · 0</b></span><span class="row"><i></i>Start<b>13 Jan 2026</b></span><span class="row"><i></i>Status<b>Under Control</b></span></span></span>
+        </button></li>
+        <li class="step"><button type="button" class="step-btn" data-go="4">
+          <span class="step-n">04</span><span class="step-t">Flag what needs a person</span>
+          <span class="step-d">Rows that need judgement go to a review queue instead of being silently fixed.</span>
+          <span class="step-stage s4"><span class="queue"><span class="q-node"><b id="q-rows">3,047</b><i>rows</i></span><span class="q-line"></span><span class="q-node q-flag"><b id="q-flag">23</b><i>flagged</i></span><span class="q-line"></span><span class="q-node q-dark"><b id="q-drafts">325</b><i>drafts</i></span></span><span class="legend-mini"><span><i class="lm-c"></i>Clean</span><span><i class="lm-f"></i>Needs a person</span></span></span>
+        </button></li>
+      </ol>
+
+      <div class="bigstage" id="walkstage">
+        <div class="bigstage-bar">
+          <p class="bs-ask"><span class="bs-k">Follow one line</span><span class="bs-v">Measles, Papum Pare · 2026 week 3 · page 3</span></p>
+          <div class="walk" id="walk">
+            <ol class="walk-steps" role="tablist" aria-label="Pipeline steps">
+          <li><button role="tab" id="ws-1" aria-controls="walk-stage" aria-selected="true" data-step="1"><span class="ws-n">01</span><span class="ws-t">Read the weekly bulletin</span><span class="ws-d">Each week IDSP publishes a PDF listing outbreaks by state and district. Tables run across pages and cells wrap.</span></button></li>
+          <li><button role="tab" id="ws-2" aria-controls="walk-stage" aria-selected="false" data-step="2" tabindex="-1"><span class="ws-n">02</span><span class="ws-t">Anchor each outbreak line</span><span class="ws-d">Rows are found from the printed unique ID, so a row that spans two pages is joined, not split or dropped.</span></button></li>
+          <li><button role="tab" id="ws-3" aria-controls="walk-stage" aria-selected="false" data-step="3" tabindex="-1"><span class="ws-n">03</span><span class="ws-t">Structure every field</span><span class="ws-d">Ten printed columns become typed fields. What was printed is kept beside what was normalised.</span></button></li>
+          <li><button role="tab" id="ws-4" aria-controls="walk-stage" aria-selected="false" data-step="4" tabindex="-1"><span class="ws-n">04</span><span class="ws-t">Flag what needs a person</span><span class="ws-d">Repairs are recorded as flags. Rows that need judgement go to a review queue instead of being silently fixed.</span></button></li>
+        </ol>
+          </div>
+        </div>
+        <div class="walk-stage" id="walk-stage" role="tabpanel" aria-labelledby="ws-1" data-step="1">
+          <figure class="plate" id="plate">
+            <div class="paper" id="paper">
+              <img src="assets/pages/7706df3ded43-p3.jpg" width="1268" height="980" alt="Page 3 of the IDSP weekly bulletin for 2026 week 3, showing an outbreak table with a measles row from Papum Pare, Arunachal Pradesh." loading="lazy">
+              <div class="paper-band" id="paper-band"></div>
+              <div class="paper-cols" id="paper-cols"></div>
+            </div>
+            <figcaption class="plate-cap"><span class="plate-k">Source page · as published</span><span class="plate-v">24052485791772688905.pdf · p.3</span></figcaption>
+          </figure>
+          <div class="rec" id="walk-rec" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="caption">One real line from the 2026 week 3 bulletin, page 3. Choose a step, or use the arrow keys. Highlight positions on the page were drawn for this illustration; the parser records the page number and the printed text, not coordinates.</p>
+    </div>
+  </section>
+
+  <!-- AT WORK: evidence + 7-1-7 drafts -->
+  <section class="section" id="evidence" aria-labelledby="ev-h">
+    <div class="wrap">
+      <h2 class="big-h" id="ev-h">See SilentStates at work</h2>
+      <h3 class="sub-h">Open any record and see exactly where it came from</h3>
+      <div class="evidence" id="evidence-demo">
+        <div class="ev-bg" aria-hidden="true"></div>
+        <div class="ev-list" role="listbox" aria-label="Sample records" id="ev-list"></div>
+        <div class="ev-view" id="ev-view"><div class="ev-empty">Loading records…</div></div>
+      </div>
+      <p class="caption">Each record carries the bulletin's fingerprint, the page number and the text as printed. Page images are the official bulletin pages, shown as published. Records are unverified parser output.</p>
+    </div>
+  </section>
+
+  <section class="section section-cont" id="drafts" aria-labelledby="dr-h">
+    <div class="wrap">
+      <h3 class="sub-h" id="dr-h">Draft a 7-1-7 assessment that waits for a person</h3>
+      <div class="dstage">
+        <div class="draft" id="draft-demo"><div class="ev-empty">Loading draft…</div></div>
+      </div>
+      <p class="caption">For fatal outbreaks and rare, high-consequence diseases, SilentStates pre-fills a draft of the WHO-supported 7-1-7 assessment. It fills only what the bulletin states, quotes its evidence, and leaves the rest blank.</p>
+    </div>
+  </section>
+
+  <!-- MATRIX -->
+  <section class="section" id="matrix" aria-labelledby="mx-h">
+    <div class="wrap">
+      <div class="mx-head">
+        <h2 class="big-h" id="mx-h"><span class="dim">Read the matrix for what the bulletin says,</span><br>and no further</h2>
+        <div class="mx-side-copy">
+          <p class="lede">Each cell records what one weekly bulletin lists for one state or union territory. That is the whole claim.</p>
+          <a class="btn btn-primary" href="app.html#/matrix">Open the full matrix</a>
+        </div>
+      </div>
+      <div class="mstage">
+        <figure class="hero-viz" aria-labelledby="hero-viz-cap">
+      <div class="hero-viz-head">
+        <div>
+          <p class="eyebrow">Jurisdiction × week</p>
+          <p class="hero-viz-title"><span id="hero-count">36 jurisdictions · 145 weekly bulletins</span></p>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="sw sw-current"></i>Outbreaks listed</span>
+          <span><i class="sw sw-late"></i>Late reports only</span>
+          <span><i class="sw sw-none"></i>None listed</span>
+          <span><i class="sw sw-out"></i>Not in this sample</span>
+        </div>
+      </div>
+      <div class="hero-matrix" id="hero-matrix">
+        <div class="hm-years" id="hm-years" aria-hidden="true"></div>
+        <canvas id="hero-canvas" role="img" aria-label="Matrix of 36 Indian states and union territories by 145 weekly bulletins. Loading."></canvas>
+        <div class="hm-state" id="hero-state" aria-live="polite"><span class="spinner" aria-hidden="true"></span>Loading sample data…</div>
+      </div>
+      <figcaption id="hero-viz-cap" class="hero-viz-cap">
+        <span class="sample-note">Sample data: the 63 development-split bulletins, as parsed. The other 82 weeks are held back for evaluation and shown hatched.</span>
+        <a href="app.html#/matrix" class="link-arrow">Explore the matrix →</a>
+      </figcaption>
+    </figure>
+      </div>
+      <dl class="defs">
+        <div class="def"><dt><i class="sw sw-current"></i>Outbreaks listed</dt><dd>The bulletin lists at least one outbreak for this jurisdiction in that week's section. Darker blue means more listings.</dd></div>
+        <div class="def"><dt><i class="sw sw-late"></i>Late reports only</dt><dd>Only outbreaks from earlier weeks, printed in the bulletin's late-reported section.</dd></div>
+        <div class="def"><dt><i class="sw sw-none"></i>None listed</dt><dd>The bulletin lists no outbreak for this jurisdiction. It does <em>not</em> show that no outbreak occurred, that one went undetected, or that a response fell short. Bulletin headers do not say which places sent a nil report.</dd></div>
+        <div class="def"><dt><i class="sw sw-out"></i>Not in this sample</dt><dd>Weeks held back from this demo so they stay untouched for evaluation. Their data exists; it is not shown here.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- REVIEW + EXPORT -->
+  <section class="section" id="review" aria-labelledby="rv-h">
+    <div class="wrap cols-2">
+      <div class="panel-text">
+        <p class="eyebrow">Human review</p>
+        <h2 id="rv-h" class="h2-sm"><span class="dim">Uncertainty is</span> shown, not hidden.</h2>
+        <p class="muted">A date printed before its own start date, an ID missing its parts, a row with no section heading. Each becomes a named flag with an explanation, and flagged rows are queued for a person instead of being corrected by guesswork.</p>
+        <ul class="ticks" id="review-stats"><li>Loading…</li></ul>
+        <a class="link-arrow" href="app.html#/review">Open the review queue →</a>
+      </div>
+      <div class="panel-text">
+        <p class="eyebrow">Exports and reproducibility</p>
+        <h2 class="h2-sm"><span class="dim">Every export</span> carries its source.</h2>
+        <p class="muted">CSV and Excel exports keep the record ID, the page link and the bulletin fingerprint on every row, so any number in a spreadsheet can be traced back to a page. The parser runs offline, and the committed outputs can be checked against a fresh run.</p>
+        <pre class="code" aria-label="Export columns"><code><span class="c-k">row_id</span>, uid, state, district, disease, cases, deaths,
+date_start, date_start_printed, date_reported, …,
+<span class="c-m">page</span>, <span class="c-m">page_anchor</span>, <span class="c-m">pdf_sha256</span>, flags, quality</code></pre>
+        <a class="link-arrow" href="app.html#/exports">Try an export →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIMITS -->
+  <section class="section" id="limits" aria-labelledby="lm-h">
+    <div class="wrap">
+      <h2 class="big-h" id="lm-h"><span class="dim">What SilentStates</span> does not claim</h2>
+      <div class="limits">
+        <article><h3>Accuracy is not yet measured.</h3><p>No field-level accuracy figure exists yet. Hand-checked reference labels are in progress. Until they are scored, treat every record as parser output.</p></article>
+        <article><h3>Dates are what the bulletin prints.</h3><p>“Date of start” and “date of reporting” are copied as printed and normalised. They are not verified onset, detection or notification dates.</p></article>
+        <article><h3>Absence is not evidence.</h3><p>A jurisdiction with nothing listed in a public bulletin may have had no outbreak, may have sent a nil report, or may not appear for other reasons. The bulletin alone cannot tell these apart.</p></article>
+        <article><h3>Drafts are not assessments.</h3><p>7-1-7 forms are machine pre-fills. Detection and notification dates are left blank because the bulletin does not state them separately.</p></article>
+        <article><h3>Text-layer PDFs only.</h3><p>The parser reads the PDF's text layer. Scanned pages, OCR and cell-level coordinates are not supported yet.</p></article>
+        <article><h3>This site shows a sample.</h3><p>The demo uses the development split only: 63 bulletins and 3,047 rows. Test and holdout weeks are deliberately not shown.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUN -->
+  <section class="section run" id="run" aria-labelledby="run-h">
+    <div class="wrap close-2">
+      <div class="close-a">
+        <h2 class="mid-h">Check a record yourself</h2>
+        <p class="muted">Open the workspace to search every record in the sample, read the review queue, and export CSV or Excel with the page link on every row.</p>
+        <a class="btn btn-primary" href="app.html">Open the workspace</a>
+      </div>
+      <div class="close-b">
+        <h2 class="mid-h" id="run-h">Run it offline</h2>
+        <p class="muted">No account, no server of ours. This site is static files plus one sample dataset. Clone the site branch, serve the folder with Python's built-in server and open it in a browser.</p>
+        <div class="cmds">
+          <div class="cmdbox"><code id="cmd-0">git clone -b gh-pages --depth 1 https://github.com/MACVXACE/silentstates silentstates-site</code><button class="cmdbox-b" type="button" data-copy="cmd-0">Copy</button></div>
+          <div class="cmdbox"><code id="cmd-1">python3 -m http.server 8082 --directory silentstates-site</code><button class="cmdbox-b" type="button" data-copy="cmd-1">Copy</button></div>
+          <div class="cmdbox"><code id="cmd-2">open http://localhost:8082</code><button class="cmdbox-b" type="button" data-copy="cmd-2">Copy</button></div>
+        </div>
+        <p class="fine">The parser and its offline checks live in the SilentStates repository (<span class="mono">make verify-offline</span>).</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <a class="brand" href="./"><span data-brand></span>SilentStates</a>
+      <p class="footer-blurb">Source-linked records from India's public IDSP outbreak bulletins, for people who need to check before they cite.</p>
+    </div>
+    <div><h3 class="eyebrow">Product</h3><ul>
+      <li><a href="app.html#/matrix">Matrix</a></li><li><a href="app.html#/records">Records</a></li><li><a href="app.html#/review">Review queue</a></li><li><a href="app.html#/drafts">7-1-7 drafts</a></li><li><a href="app.html#/exports">Exports</a></li></ul></div>
+    <div><h3 class="eyebrow">Method</h3><ul>
+      <li><a href="#how">How it works</a></li><li><a href="#matrix">Reading the matrix</a></li><li><a href="#limits">Limits</a></li><li><a href="#run">Run locally</a></li></ul></div>
+    <div><h3 class="eyebrow">Sources</h3><ul>
+      <li><a href="https://idsp.mohfw.gov.in/" rel="noopener" target="_blank">IDSP bulletins ↗</a></li>
+      <li><a href="#drafts">About the 7-1-7 drafts</a></li>
+      <li><a href="#credits">Fonts and credits</a></li></ul></div>
+  </div>
+  <div class="footer-base" id="credits"><div>
+    <span>Bulletins: Integrated Disease Surveillance Programme, Government of India. Records shown are unverified parser output.</span>
+    <span>Type: Inter Tight, Inter, JetBrains Mono, Newsreader (SIL Open Font License).</span>
+  </div></div>
+</footer>
+
+<script type="module" src="js/motion.js"></script>
+<script type="module" src="js/landing.js"></script>
+</body>
+</html>

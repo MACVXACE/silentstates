@@ -525,3 +525,11 @@ body.landing {
 }
 @media (max-width: 374px) { .nav-cta { display: none; } }
 .bigstage, .bigstage .walk, .bigstage .walk-steps { min-width: 0; max-width: 100%; }
+
+/* Keep right-side clickable controls clear of the floating slide rail */
+@media (max-width: 1440px) {
+.slide-rail { top: auto; bottom: 16px; right: 16px; transform: none; flex-direction: row; align-items: center; padding: 6px 10px; border-radius: 999px; gap: 10px; }
+.sr-head { border: 0; padding: 0; width: auto; gap: 8px; }
+.sr-dots { display: none; }
+}
+body.landing main { padding-bottom: 72px; }

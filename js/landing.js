@@ -1,19 +1,33 @@
-import { load, pageImage } from "./data.js?v=cinema1\";
-import { draftHTML } from "./views.js?v=cinema1\";
-import { lens } from "./lens.js?v=cinema1\";
-import { $, $$, esc, fmtInt, fmtDate, weekLabel, coverLabel, flagInfo, reviewReasons, STATUS, SECTION, tip, toast, initNav, copyText, drawMatrix, hitMatrix, CELL_TEXT, BRAND_SVG, reduceMotion } from "./shared.js?v=cinema1\";
+import { load, pageImage } from "./data.js?v=cinema2";
+import { draftHTML } from "./views.js?v=cinema2";
+import { lens } from "./lens.js?v=cinema2";
+import { $, $$, esc, fmtInt, fmtDate, weekLabel, coverLabel, flagInfo, reviewReasons, STATUS, SECTION, tip, toast, initNav, copyText, drawMatrix, hitMatrix, CELL_TEXT, BRAND_SVG, reduceMotion } from "./shared.js?v=cinema2";
 
 $$("[data-brand]").forEach((el) => (el.outerHTML = BRAND_SVG));
 initNav();
 
-$$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
-  const ok = await copyText($("#" + b.dataset.copy).textContent.trim());
-  toast(ok ? "Copied to clipboard" : "Copy failed. Select the text instead.");
+// Copy buttons: label flips to "Copied" in place (plus a toast); on failure the text is selected for Ctrl/⌘+C.
+function selectNode(el) {
+  const r = document.createRange(); r.selectNodeContents(el);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+async function copyFrom(src, btn, okMsg) {
+  const ok = await copyText(src.textContent.trim());
+  if (!ok) selectNode(src);
+  toast(ok ? okMsg : "Couldn't copy automatically. Text is selected: press Ctrl+C or ⌘C.");
+  if (!btn) return;
+  btn.dataset.label ??= btn.innerHTML;
+  btn.textContent = ok ? "Copied ✓" : "Selected";
+  btn.classList.toggle("is-copied", ok);
+  clearTimeout(btn._copyT);
+  btn._copyT = setTimeout(() => { btn.innerHTML = btn.dataset.label; btn.classList.remove("is-copied"); }, 1600);
+}
+$$("[data-copy]").forEach((b) => b.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const src = $("#" + b.dataset.copy);
+  if (src) copyFrom(src, b, src.id === "cmd-schema" ? "Export columns copied" : "Copied to clipboard");
 }));
-$("#cmd-schema")?.addEventListener("click", async () => {
-  const ok = await copyText($("#cmd-schema").textContent.trim());
-  toast(ok ? "Export columns copied" : "Copy failed.");
-});
+$("#cmd-schema")?.addEventListener("click", () => copyFrom($("#cmd-schema"), $('[data-copy="cmd-schema"]'), "Export columns copied"));
 
 // ---------------- PDF Scan Lightbox ----------------
 const lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap"), lbClose = $("#lb-close"), lbScrim = $("#lb-scrim");
@@ -161,18 +175,38 @@ $$("[data-jump]").forEach((b) => b.addEventListener("click", () => {
 // ---------- data-driven sections ----------
 const EV_IDS = ["6ca7e9f5d37ed650", "e42c3d855a49172d", "19148dc37a6ca07e", "8fdb5666d4db4000", "9111f258961d349d", "fc54ade4c76ee49f"];
 
-load().then((ds) => {
-  heroMatrix(ds);
-  evidence(ds);
-  draft(ds);
-  reviewStats(ds);
-  lens(ds);
-}).catch((e) => {
-  $("#hero-state").innerHTML = `Couldn't load the sample data. ${esc(e.message)}. Serve this folder over HTTP (see “Run it offline”).`;
-  $("#ev-view").innerHTML = `<div class="ev-empty">Sample data unavailable.</div>`;
-  $("#draft-demo").innerHTML = `<div class="ev-empty">Sample data unavailable.</div>`;
-  $("#review-stats").innerHTML = `<li>Sample data unavailable.</li>`;
-});
+// Each section renders independently: one failing section shows its own "unavailable" note and the
+// others still render. A failed download shows a retry button; a slow one says it is still loading.
+const SPIN = `<span class="spinner" aria-hidden="true"></span>`;
+const SECTIONS = [
+  [heroMatrix, "#hero-state", `${SPIN}Loading sample data…`, (m) => m],
+  [evidence, "#ev-view", `<div class="ev-empty">Loading records…</div>`, (m) => `<div class="ev-empty">${m}</div>`],
+  [draft, "#draft-demo", `<div class="ev-empty">Loading draft…</div>`, (m) => `<div class="ev-empty">${m}</div>`],
+  [reviewStats, "#review-stats", `<li>Loading…</li>`, (m) => `<li>${m}</li>`],
+  [lens, null, "", null],
+];
+let slowT;
+function bootData() {
+  for (const [, sel, loading] of SECTIONS) if (sel) $(sel).innerHTML = loading;
+  $("#hero-state").hidden = false;
+  clearTimeout(slowT);
+  slowT = setTimeout(() => { $("#hero-state").innerHTML = `${SPIN}Still loading sample data. Slow connection?`; }, 4000);
+  load().then((ds) => {
+    clearTimeout(slowT);
+    for (const [fn, sel, , fail] of SECTIONS) {
+      try { fn(ds); } catch (err) {
+        console.error(`landing: ${fn.name} failed`, err);
+        if (sel) { $(sel).hidden = false; $(sel).innerHTML = fail("This section couldn't render."); }
+      }
+    }
+  }, (e) => {
+    clearTimeout(slowT);
+    $("#hero-state").innerHTML = `<span>Couldn't load the sample data. ${esc(e.message)}.${location.protocol === "file:" ? " Serve this folder over HTTP (see “Run it offline”)." : ""}</span> <button type="button" class="btn btn-ghost btn-sm" id="data-retry">Try again</button>`;
+    for (const [, sel, , fail] of SECTIONS.slice(1)) if (sel) $(sel).innerHTML = fail("Sample data unavailable.");
+    $("#data-retry").addEventListener("click", bootData);
+  });
+}
+bootData();
 
 function heroMatrix(ds) {
   const host = $("#hero-matrix"), canvas = $("#hero-canvas");

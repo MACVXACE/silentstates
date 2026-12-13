@@ -1,5 +1,5 @@
 // High-FPS luminous dark-mode matrix globe using precomputed spherical LUT (zero per-frame trig/getComputedStyle).
-import { cellFill } from "./shared.js?v=cinema1\";
+import { cellFill } from "./shared.js?v=cinema2";
 
 const hex = (s) => {
   const m = s.trim().match(/^#?([0-9a-f]{6})$/i);

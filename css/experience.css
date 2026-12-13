@@ -194,6 +194,7 @@ body.landing {
 .story.is-live .statement { position: absolute; left: 50%; top: 50%; margin: 0; padding: 0; text-align: left; width: min(510px, 39vw); z-index: 3;
   transform: translate3d(3vw, calc(-50% + (1 - var(--t)) * 22px), 0); opacity: var(--t); }
 .story.is-live .use-pills { justify-content: flex-start; }
+.story.is-live:not(.statement-on) .statement { visibility: hidden; pointer-events: none; }
 
 /* ================= CLICKABLE ANIMATED METRIC STRIP ================= */
 .facts-band { padding: clamp(20px, 3vw, 40px) 0 0; }

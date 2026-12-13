@@ -93,14 +93,30 @@ export function initNav() {
   $$(".nav-links a", nav).forEach((a) => a.addEventListener("click", () => { nav.classList.remove("open"); t?.setAttribute("aria-expanded", "false"); }));
 }
 
+// Clipboard API needs a secure context (https or localhost) and a focused document; it can reject in
+// private windows, embedded frames or on plain-http LAN addresses. Fall back to a hidden textarea + execCommand.
 export async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; }
-  catch {
-    const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    let ok = false; try { ok = document.execCommand("copy"); } catch { ok = false; }
-    ta.remove(); return ok;
+  if (navigator.clipboard?.writeText && window.isSecureContext) {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
   }
+  return legacyCopy(text);
+}
+function legacyCopy(text) {
+  const prev = document.activeElement;
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.setAttribute("aria-hidden", "true");
+  Object.assign(ta.style, { position: "fixed", top: "0", left: "0", width: "1px", height: "1px", padding: "0", border: "0", opacity: "0", pointerEvents: "none", fontSize: "16px" });
+  document.body.appendChild(ta);
+  ta.focus({ preventScroll: true });
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { ok = false; }
+  ta.remove();
+  prev?.focus?.({ preventScroll: true });
+  return ok;
 }
 
 // ---------------- Matrix renderer (canvas) ----------------

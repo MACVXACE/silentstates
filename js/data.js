@@ -13,19 +13,23 @@ export const SOURCE = {
   label: "Sample data: development split only, unverified parser output",
 };
 
+// The timeout covers the whole download (headers and body), so a stalled transfer ends in an error
+// state with a retry instead of an endless spinner.
+const TIMEOUT_MS = 20000;
 async function fetchDataset() {
   const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), 12000);
-  let res;
+  const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
   try {
-    res = await fetch(SOURCE.url, { cache: "no-cache", signal: ac.signal });
+    const res = await fetch(SOURCE.url, { cache: "no-cache", signal: ac.signal });
+    if (!res.ok) throw new Error(`Could not load ${SOURCE.url} (HTTP ${res.status})`);
+    return await res.json();
   } catch (err) {
+    if (err.name === "AbortError") throw new Error(`Timed out after ${TIMEOUT_MS / 1000}s loading sample data`);
+    if (err instanceof TypeError && location.protocol === "file:") throw new Error("Browsers block data loading from file://");
+    throw err;
+  } finally {
     clearTimeout(timer);
-    throw err.name === "AbortError" ? new Error("Timed out loading sample data") : err;
   }
-  clearTimeout(timer);
-  if (!res.ok) throw new Error(`Could not load ${SOURCE.url} (HTTP ${res.status})`);
-  return res.json();
 }
 
 let cached = null;

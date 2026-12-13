@@ -97,6 +97,7 @@ const story = (() => {
     el.style.setProperty("--px", tx.toFixed(3));
     el.style.setProperty("--py", ty.toFixed(3));
     el.classList.toggle("past-hero", p > 0.20);
+    el.classList.toggle("statement-on", tVal > 0.02); // invisible statement must not swallow hero clicks
   }
 
   function frame(now) {
@@ -131,7 +132,7 @@ const story = (() => {
       el.classList.toggle("is-live", live);
       if (!live) {
         ["--a", "--b", "--l", "--s", "--t"].forEach((v) => el.style.removeProperty(v));
-        el.classList.remove("past-hero");
+        el.classList.remove("past-hero", "statement-on");
         ringVisible = true;
         ring.style.visibility = "visible";
       }

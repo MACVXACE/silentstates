@@ -1,0 +1,600 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+  "temperature": 0,
+  "prompt_sha256": "016f157d10e21f678e8f69449d7ec8a76cbd4f86030f1c4ecba90636955f9cee",
+  "mode": "replay",
+  "coordinates": {
+    "total": 25,
+    "mapped": 25,
+    "unmapped": 0,
+    "wrapped": 0,
+    "by_set": {
+      "irr": 10,
+      "holdout": 15
+    },
+    "irr_uid_match": "10/10"
+  },
+  "decisions_per_arm": 175,
+  "arms": {
+    "rules": {
+      "seconds": 0.0094,
+      "cost_usd": 0.0,
+      "evidenced": 92
+    },
+    "llm": {
+      "seconds": 41.025,
+      "cost_usd": 0.0,
+      "cost_basis": "Gemini API free tier: no charge",
+      "tokens_in": 12616,
+      "tokens_out": 9124,
+      "cost_usd_list_price_estimate": 0.004911,
+      "calls_live": 0,
+      "rows_cached": 25,
+      "rows_uncached": 0,
+      "parse_failures": 0,
+      "spans_kept": 97,
+      "spans_rejected": 0,
+      "evidenced": 97
+    }
+  },
+  "cost_usd": 0.0,
+  "list_price_usd_per_mtok": {
+    "input": 0.1,
+    "output": 0.4,
+    "source": "[VERIFY] placeholder: Gemini 2.5 Flash-Lite paid-tier list price (USD per 1M tokens), https://ai.google.dev/gemini-api/docs/pricing; override with --price-in/--price-out"
+  },
+  "budget_usd": 5.0,
+  "predictions": [
+    {
+      "set": "irr",
+      "row_id": "14ce1da7b326aa16",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "irr",
+      "row_id": "7aa608188ba4dc88",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "irr",
+      "row_id": "6bd5e464105c1fad",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "irr",
+      "row_id": "facb469ed46c87c2",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "irr",
+      "row_id": "ddf5a512355980fd",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "irr",
+      "row_id": "e6671ba4bb9d3f15",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "irr",
+      "row_id": "974f36b2274df40d",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "irr",
+      "row_id": "5ce32542c76712b0",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "irr",
+      "row_id": "2b0e7fdd53e48f6d",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "irr",
+      "row_id": "859792d0a7e103f5",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "d710182a1eb7f06b",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "3b7e3377435f5b4d",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "93941203b460a321",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "ec6da44708c58b3d",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "22313032ddafdd11",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "a828139a932e81bb",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "34fc98b2ebf09645",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "95edb807ef2ca531",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "6d624efae3af4525",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "739d8acda544e69c",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "35c837f02368a8fd",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "7225fbd9127b9f28",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "e8d57da7f575129c",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "9799405463dcd219",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    },
+    {
+      "set": "holdout",
+      "row_id": "ebc4f68870eeb080",
+      "rules": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ],
+      "llm": [
+        "evidenced_in_text",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced",
+        "not_evidenced",
+        "evidenced_in_text",
+        "not_evidenced"
+      ]
+    }
+  ]
+}

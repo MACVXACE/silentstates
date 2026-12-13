@@ -36,7 +36,7 @@ def test_compute_corpus_keys():
     out = N.compute(rows, hdrs)
     assert (out["rows_total"], out["rows_clean"], out["n_bulletins"], out["n_weeks_covered"]) == (4, 2, 2, 2)
     assert out["k2_header_present_pct"] == 100.0 and out["k2_consistent_pct"] == 100.0 and out["k2_errata_n"] == 0
-    assert out["k4b_late_share"] == round(1 / 3, 4)   # the follow-up row is in neither numerator nor denominator
+    assert out["k4b_late_share"] == round(1 / 4, 4)   # locked: follow-up row out of the numerator, in the denominator
     assert out["wk3_2026_header_submitted"] == 13
     assert out["n_jurisdictions"] == 36
 

@@ -12,8 +12,8 @@ Definitions (eval/PREREG.md):
   Median, IQR = [Q1, Q3] (statistics.quantiles, method "inclusive"), share <= 7 days with a 95 % Wilson CI.
   k4_excluded counts excluded rows per reason. Sensitivity (PREREG K4): the same stats over current_week rows with both
   dates, clean or flagged -> k4_sensitivity_incl_flagged.
-- K4b: late_reported rows / all rows. Rows flagged section_ambiguous (the 2024 follow-up section) are left out of
-  both numerator and denominator, as they are out of the filing matrix.
+- K4b (locked before Shift 2): true late_reported rows / all rows = 766 / 7006. The 4 rows flagged section_ambiguous
+  (the 2024 follow-up section) are left out of the numerator only; the denominator is every row (PREREG "all rows").
 """
 import argparse
 import json
@@ -73,7 +73,7 @@ def k4_stats(rows):
 def compute(rows, headers):
     n_b = len(headers)
     weeks = {(h["bulletin_year"], w) for h in headers for w in range(h["epi_week_first"], h["epi_week_last"] + 1)}
-    counted = [r for r in rows if "section_ambiguous" not in r["flags"]]
+    late = sum(r["section"] == "late_reported" and "section_ambiguous" not in r["flags"] for r in rows)
     wk3 = [h for h in headers if (h["bulletin_year"], h["epi_week_last"]) == (2026, 3)]
     kurnool = [r for r in rows if r["uid"] == KURNOOL_UID]
     out = {
@@ -86,7 +86,7 @@ def compute(rows, headers):
         "k2_header_present_pct": round(100 * sum(h["header_present"] for h in headers) / n_b, 1) if n_b else None,
         "k2_consistent_pct": round(100 * sum(h["consistency"] == "consistent" for h in headers) / n_b, 1) if n_b else None,
         "k2_errata_n": sum(h["consistency"] == "header_below_listed" for h in headers),
-        "k4b_late_share": round(sum(r["section"] == "late_reported" for r in counted) / len(counted), 4) if counted else None,
+        "k4b_late_share": round(late / len(rows), 4) if rows else None,
         "n_interval_outliers": sum(any(f in r["flags"] for f in ("interval_gt_60d", "interval_negative")) for r in rows),
         "wk3_2026_header_submitted": wk3[0]["header_submitted_incl_nil"] if len(wk3) == 1 else None,
         "kurnool_interval_days": kurnool[0]["interval_days_proxy"] if len(kurnool) == 1 else None,

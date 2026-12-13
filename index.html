@@ -123,11 +123,11 @@
         <h1 class="hero-title" id="hero-title">Every outbreak line, traced to its page.</h1>
         <p class="hero-sub">SilentStates reads the weekly outbreak bulletins India publishes as PDFs and turns each listed outbreak into a structured record.</p>
         <div class="cmdbox">
-          <span class="cmdbox-k">Run it locally</span>
-          <code id="cmd-hero">git clone -b gh-pages --depth 1 https://github.com/MACVXACE/silentstates silentstates-site &amp;&amp; python3 -m http.server 8082 --directory silentstates-site</code>
+          <span class="cmdbox-k">Check every number</span>
+          <code id="cmd-hero">make verify-offline</code>
           <button class="cmdbox-b" type="button" data-copy="cmd-hero">Copy <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
         </div>
-        <p class="hero-links"><a href="app.html">Open the workspace</a><span aria-hidden="true">·</span><a href="#how">See a bulletin become a record</a></p>
+        <p class="hero-links"><a href="https://github.com/MACVXACE/silentstates" rel="noopener">Get the repository</a><span aria-hidden="true">·</span><a href="app.html">Open the workspace</a><span aria-hidden="true">·</span><a href="#how">See a bulletin become a record</a></p>
       </div>
       <div class="lens-wrap" id="lens-wrap" aria-hidden="true">
         <div class="lens" id="lens"><i class="lens-glow"></i><i class="lens-body"></i><i class="lens-cells"></i><i class="lens-irid"></i><i class="lens-spec"></i></div>
@@ -143,7 +143,7 @@
       <div class="fact" role="listitem"><span class="fact-n num">145</span><span class="fact-l">weekly bulletins parsed, 2024–2026</span></div>
       <div class="fact" role="listitem"><span class="fact-n num">7,006</span><span class="fact-l">outbreak rows, each with a page link</span></div>
       <div class="fact" role="listitem"><span class="fact-n num">780</span><span class="fact-l">draft 7-1-7 forms, all marked for review</span></div>
-      <div class="fact fact-open" role="listitem"><span class="fact-n">Not yet</span><span class="fact-l">measured: field accuracy. Reference labels are in progress.</span></div>
+      <div class="fact" role="listitem"><span class="fact-n num">100%</span><span class="fact-l">field accuracy on 15 held-out rows (120 of 120; one annotator)</span></div>
     </div>
   </section>
 
@@ -153,24 +153,24 @@
       <h2 class="big-h" id="how-h"><span class="dim">From a PDF page to a record you can check,</span><br>one outbreak line at a time</h2>
       <ol class="steps">
         <li class="step"><button type="button" class="step-btn" data-go="1">
-          <span class="step-n">01</span><span class="step-t">Read the weekly bulletin</span>
-          <span class="step-d">Each week IDSP publishes a PDF listing outbreaks by state and district.</span>
+          <span class="step-n">01</span><span class="step-t">Raw bulletins</span>
+          <span class="step-d">One PDF a week from IDSP, 2024–2026, each pinned by its SHA-256 fingerprint.</span>
           <span class="step-stage s1"><span class="fan"><img src="assets/thumbs/7706df3ded43-p1.jpg" alt="" width="360" height="278"><img src="assets/thumbs/7706df3ded43-p2.jpg" alt="" width="360" height="278"><img src="assets/thumbs/7706df3ded43-p3.jpg" alt="" width="360" height="278"></span><span class="pill">2026 · week 3 · 17 pages</span></span>
         </button></li>
-        <li class="step"><button type="button" class="step-btn" data-go="2">
-          <span class="step-n">02</span><span class="step-t">Anchor each outbreak line</span>
-          <span class="step-d">Rows are found from the printed unique ID, so a row split across pages is joined.</span>
-          <span class="step-stage s2"><span class="mini-card"><span class="mc-h">Unique ID <em>found in column 1</em></span><span class="uid"><b>AP</b><b>PAP</b><b>2026</b><b>3</b><b>56</b></span><span class="uid-k"><i>state</i><i>district</i><i>year</i><i>week</i><i>serial</i></span></span></span>
+        <li class="step"><button type="button" class="step-btn" data-jump="#evidence">
+          <span class="step-n">02</span><span class="step-t">Page-linked rows</span>
+          <span class="step-d">Each outbreak line, anchored on its printed ID, keeps its page and its text as printed.</span>
+          <span class="step-stage s2"><span class="mini-card"><span class="mc-h">Record <em>page 3</em></span><span class="row"><i></i>Disease<b>Measles</b></span><span class="row"><i></i>Cases · deaths<b>4 · 0</b></span><span class="row"><i></i>Start<b>13 Jan 2026</b></span><span class="row"><i></i>Status<b>Under Control</b></span></span></span>
         </button></li>
-        <li class="step"><button type="button" class="step-btn" data-go="3">
-          <span class="step-n">03</span><span class="step-t">Structure every field</span>
-          <span class="step-d">Ten printed columns become typed fields, kept beside the text as printed.</span>
-          <span class="step-stage s3"><span class="mini-card"><span class="mc-h">Record <em>page 3</em></span><span class="row"><i></i>Disease<b>Measles</b></span><span class="row"><i></i>Cases · deaths<b>4 · 0</b></span><span class="row"><i></i>Start<b>13 Jan 2026</b></span><span class="row"><i></i>Status<b>Under Control</b></span></span></span>
+        <li class="step"><button type="button" class="step-btn" data-jump="#matrix">
+          <span class="step-n">03</span><span class="step-t">Filing matrix &amp; flag log</span>
+          <span class="step-d">Each State or UT, each week: what the bulletin lists. Every repair is logged as a flag.</span>
+          <span class="step-stage s3 s4"><span class="queue"><span class="q-node"><b id="q-rows">3,047</b><i>rows</i></span><span class="q-line"></span><span class="q-node q-flag"><b id="q-flag">23</b><i>flagged</i></span></span><span class="legend-mini"><span><i class="lm-c"></i>Clean</span><span><i class="lm-f"></i>Needs a person</span></span></span>
         </button></li>
-        <li class="step"><button type="button" class="step-btn" data-go="4">
-          <span class="step-n">04</span><span class="step-t">Flag what needs a person</span>
-          <span class="step-d">Rows that need judgement go to a review queue instead of being silently fixed.</span>
-          <span class="step-stage s4"><span class="queue"><span class="q-node"><b id="q-rows">3,047</b><i>rows</i></span><span class="q-line"></span><span class="q-node q-flag"><b id="q-flag">23</b><i>flagged</i></span><span class="q-line"></span><span class="q-node q-dark"><b id="q-drafts">325</b><i>drafts</i></span></span><span class="legend-mini"><span><i class="lm-c"></i>Clean</span><span><i class="lm-f"></i>Needs a person</span></span></span>
+        <li class="step"><button type="button" class="step-btn" data-jump="#drafts">
+          <span class="step-n">04</span><span class="step-t">7-1-7 human review drafts</span>
+          <span class="step-d">Pre-filled forms that quote their evidence and leave the rest blank for a person.</span>
+          <span class="step-stage s4"><span class="mini-card"><span class="mc-h">7-1-7 draft <em><b id="q-drafts">325</b> in sample</em></span><span class="row"><i></i>Detection<b>left blank</b></span><span class="row"><i></i>Notification<b>left blank</b></span><span class="row"><i></i>Actions<b>quoted verbatim</b></span><span class="row"><i></i>Status<b>human review</b></span></span></span>
         </button></li>
       </ol>
 
@@ -297,7 +297,7 @@ date_start, date_start_printed, date_reported, …,
     <div class="wrap">
       <h2 class="big-h" id="lm-h"><span class="dim">What SilentStates</span> does not claim</h2>
       <div class="limits">
-        <article><h3>Accuracy is not yet measured.</h3><p>No field-level accuracy figure exists yet. Hand-checked reference labels are in progress. Until they are scored, treat every record as parser output.</p></article>
+        <article><h3>Accuracy was scored once, on a small set.</h3><p>At the freeze, on 15 held-out rows: 100.0% of 120 field decisions correct (Wilson 95% CI 96.9–100.0%), against 72.5% for the best pdfplumber baseline. Early-response actions: rules macro-F1 0.988 against 0.800 for a cheap LLM, at $0. One annotator, so κ is not computed. The held-out labels were drafted by an AI tool from page screenshots and checked line by line against the PDFs. K2 header extraction is unverified.</p></article>
         <article><h3>Dates are what the bulletin prints.</h3><p>“Date of start” and “date of reporting” are copied as printed and normalised. They are not verified onset, detection or notification dates.</p></article>
         <article><h3>Absence is not evidence.</h3><p>A jurisdiction with nothing listed in a public bulletin may have had no outbreak, may have sent a nil report, or may not appear for other reasons. The bulletin alone cannot tell these apart.</p></article>
         <article><h3>Drafts are not assessments.</h3><p>7-1-7 forms are machine pre-fills. Detection and notification dates are left blank because the bulletin does not state them separately.</p></article>

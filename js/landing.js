@@ -85,6 +85,9 @@ $$("[data-go]").forEach((b) => b.addEventListener("click", () => {
   setStep(+b.dataset.go);
   $("#walkstage").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
 }));
+$$("[data-jump]").forEach((b) => b.addEventListener("click", () => {
+  $(b.dataset.jump).scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+}));
 
 // ---------- data-driven sections ----------
 const EV_IDS = ["6ca7e9f5d37ed650", "e42c3d855a49172d", "19148dc37a6ca07e", "8fdb5666d4db4000", "9111f258961d349d", "fc54ade4c76ee49f"];

@@ -563,7 +563,7 @@ function renderExports() {
   ];
   view.innerHTML = `
     <div class="view-head"><div><h1>Exports</h1><p>Files are generated in your browser from the sample dataset. Nothing is uploaded. Every row keeps the columns that lead back to its source (highlighted below).</p></div></div>
-    <p class="banner">Sample export: development split only (${ds.meta.nWeeksSample} of ${ds.meta.nWeeksTotal} weeks). Unverified parser output; field accuracy has not been measured yet.</p>
+    <p class="banner">Sample export: development split only (${ds.meta.nWeeksSample} of ${ds.meta.nWeeksTotal} weeks). Unverified parser output. Field accuracy was scored once on 15 held-out rows outside this sample (100.0%, 120 of 120 fields, one annotator).</p>
     <div class="ex">${sets.map((s) => `<section class="ex-card" aria-labelledby="ex-${s.id}">
       <div><h2 id="ex-${s.id}">${s.title}</h2><p>${s.desc}</p>
         <div class="ex-meta"><span><b>${fmtInt(s.n)}</b> rows</span><span><b>${s.cols.length}</b> columns</span>${anyFilter && s.id === "records" ? `<a href="#/records" class="linkish">Edit filters</a>` : ""}</div></div>
@@ -607,7 +607,7 @@ function openAbout() {
     </dl>
     <p><b style="color:var(--text)">What the sample leaves out, on purpose.</b> The other ${ds ? ds.meta.nWeeksTotal - ds.meta.nWeeksSample : 82} weeks are reserved for evaluating the parser and are not shown, so they stay untouched.</p>
     <ul>
-      <li>Field accuracy has not been measured yet; treat every value as parser output.</li>
+      <li>Field accuracy was scored once on 15 held-out rows outside this sample: 100.0% of 120 field decisions (Wilson 95% CI 96.9–100.0%), one annotator, labels drafted by AI from page screenshots and checked by hand. Treat every value here as parser output.</li>
       <li>Dates are the bulletin's printed dates, normalised. They are not verified onset, detection or notification dates.</li>
       <li>“None listed” means the bulletin lists no outbreak for that place and week. It does not show that none occurred.</li>
     </ul>`;

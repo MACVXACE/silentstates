@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence card · West Bengal Nipah, IDSP 2026 week 3 · SilentStates</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#15181d; --muted:#4d5662; --faint:#7a838f; --line:#e2e6ec; --accent:#257de0; --warn:#b77800; --warnbg:#fff6e0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--text); background:var(--bg); }
+  main { max-width: 860px; margin: 32px auto; padding: 0 20px 48px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin: 28px 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .banner { border: 1.5px dashed var(--warn); background: var(--warnbg); color: #5c4200; padding: 12px 14px; border-radius: 10px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--faint); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  td.date { font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+  td.role { white-space: nowrap; font-weight: 600; }
+  .q { color: var(--muted); }
+  .q mark { background: #fde9b0; padding: 0 2px; border-radius: 3px; }
+  .table-row td { background: #f3f5f8; }
+  a { color: var(--accent); }
+  ul { margin: 6px 0 0 18px; padding: 0; }
+  li { margin: 4px 0; }
+  .foot { color: var(--faint); font-size: 13px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="banner" id="status"><b>DRAFT, not yet hand-verified.</b> Before this card is shown in the demo, a person must:
+    <ol style="margin:6px 0 0 18px; padding:0">
+      <li>open page 13 of the source PDF;</li>
+      <li>confirm every quote and date below;</li>
+      <li>replace this banner with "Hand-verified from the bulletin page by &lt;name&gt; on &lt;date&gt;".</li>
+    </ol>
+    The quotes were copied from <code>outputs/outbreaks.csv</code> (parser output, row <code>e42c3d855a49172d</code>), not from the PDF.</div>
+
+  <h1>What the table says, and what the notes on the same page say</h1>
+  <p class="sub">IDSP weekly outbreak bulletin, 2026 week 3 · <code>WB/PAR/2026/3/76</code> · West Bengal, 24 Paraganas North · Nipah Virus · 2 cases, 1 death ·
+    <a href="https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=13" target="_blank" rel="noopener noreferrer">source page 13</a></p>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Date</th><th>What the bulletin says happened</th><th>Exact text</th></tr></thead>
+      <tbody>
+        <tr><td class="date">2026-01-04</td><td class="role">Admission</td><td class="q">"Both were admitted on <mark>04.01.2026</mark>."</td></tr>
+        <tr><td class="date">2026-01-11</td><td class="role">Samples collected and sent</td><td class="q">"Blood samples were collected and sent to AIIMS Kalyani on <mark>11.01.2026</mark>, where they tested positive for Nipah virus by RT-PCR, with confirmation by NIV Pune."</td></tr>
+        <tr class="table-row"><td class="date">2026-01-13</td><td class="role">Table: "Date of Start of Outbreak"</td><td class="q">printed "13-01- 2026". As printed; the bulletin does not define this field.</td></tr>
+        <tr class="table-row"><td class="date">2026-01-14</td><td class="role">Table: "Date of Reporting"</td><td class="q">printed "14-01- 2026". As printed; the bulletin does not define this field.</td></tr>
+        <tr><td class="date">2026-02-12</td><td class="role">Death</td><td class="q">"The female patient died on <mark>12.02.2026</mark>."</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What this shows</h2>
+  <ul>
+    <li><b>The notes and the table are different records.</b> The notes record an admission on 4 Jan, 9 days before the printed start date. The notes keep admission, sample and death as separate events with separate dates.</li>
+    <li><b>Some results have no date of their own.</b> The positive RT-PCR result at AIIMS Kalyani and the NIV Pune confirmation are not separately dated in the notes. The 11 Jan date belongs to the samples being collected and sent.</li>
+    <li><b>WHO's report gives the outside view</b> (<a href="https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON593" target="_blank" rel="noopener noreferrer">Disease Outbreak News 593</a>, 30 Jan 2026):
+      <ul>
+        <li>symptoms began in late December 2025;</li>
+        <li>NIV Pune confirmed the infections on 13 January 2026;</li>
+        <li>as of 21 January, one patient was improving and the other was in critical care.</li>
+      </ul>
+      The bulletin's death on 12 February is after that date, so the two sources don't contradict each other.</li>
+  </ul>
+
+  <h2>What this card does not claim</h2>
+  <ul>
+    <li>It doesn't say which date is "correct". It doesn't say what the printed "Date of Start" field is meant to contain.</li>
+    <li>It doesn't measure anything about detection or notification timeliness, and doesn't judge any 7-1-7 target.</li>
+    <li>It is one hand-checked example. It is not the output of an extractor. Automating this is a separate, pre-registered study that has not been run.</li>
+  </ul>
+  <p class="foot">Static page: no scripts, no external resources. Bulletin text © its publisher (NCDC, IDSP); quoted for verification. Row provenance: PDF sha256 <code>7706df3ded43b5971c3ccbb72ffb7f7e241c632c1547d27c9a6e4fd9f813f2eb</code>, page 13.</p>
+</main>
+</body>
+</html>

@@ -930,3 +930,54 @@ scoring CLI, which no longer refuses at the tag. It appended record #1 (12:00 UT
 identical to the first record) and then crashed on the test's dummy `--numbers` path, so `numbers.json` was not touched. The headline
 is the FIRST record (11:50 UTC), as `eval.py` specifies. RESULTS.md shows #1 as "Post-freeze re-score #1 (NOT the headline)". The test
 passes again once HEAD is past the tag. P2 for the record: this frozen test is not idempotent if run at the tag commit.
+
+## Post-freeze judge run + HOSTILE #1–#17 (2026-12-13, 17:40 IST; Claude in Varun's session; append-only)
+**HOSTILE #1: fresh clone of `https://github.com/MACVXACE/silentstates.git` into `/tmp/ss-judge`, clean venv, real stdout:**
+```
+$ git clone https://github.com/MACVXACE/silentstates.git /tmp/ss-judge
+clone exit=0
+HEAD 3533a09 | tags: v1.0-code-freeze v1.0-freeze | data/raw present: no
+python 3.13.17
+pip install -r requirements.txt exit=0 (26s)
+No broken requirements found.
+$ make verify-offline && make check-numbers
+make verify-offline exit=0
+check-schema: 0 errors
+221 passed, 5 warnings in 6.48s
+11 passed, 5 warnings in 2.97s
+ablation-check: identical to committed outputs (timing ignored)
+eval --all: wrote eval/RESULTS.md; merged keys into outputs/numbers.json: k5_n_events; ground truth OK
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 scripts/check_numbers.py --numbers outputs/numbers.json --docs docs/README.src.md docs/SCRIPT.src.md --allow-pending
+  OK   docs/README.src.md: 0 errors, 0 pending placeholders, 56 literal numbers not in numbers.json (review)
+  OK   docs/SCRIPT.src.md: 0 errors, 0 pending placeholders, 5 literal numbers not in numbers.json (review)
+check-numbers: 0 errors, 0 pending (allowed) -> OK
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 scripts/render_docs.py --check
+OK   README.md vs docs/README.src.md
+OK   demo/SCRIPT.md vs docs/SCRIPT.src.md
+demo: done in 0.23 s
+make check-numbers (strict) exit=0
+check-numbers: 0 errors, 0 pending -> OK
+git status --short lines: 0
+```
+`/tmp/ss-judge` removed after the run. gh-pages site: `158b93d` (real scores, verify-offline pill, 01–04 steps); both live URLs HTTP 200, headless Chrome 1440/390 px: 0 errors, 0 failed, 0 external, 0 overflow, 0 banned phrases.
+
+**HOSTILE_CHECKLIST #1–#17 (rechecked on `main` 3533a09)**
+| # | Result | Evidence |
+|---|---|---|
+| 1 | PASS | fresh clone: verify-offline exit 0, strict check-numbers exit 0, status clean (above) |
+| 2 | PASS | `make demo-offline` real 0.56 s |
+| 3 | PASS | strict check-numbers: 0 errors, 0 pending (README/SCRIPT literals listed for review, unchanged policy) |
+| 4 | PASS | first commit Sun 13 02:41; PREREG 03:14, SPLIT 03:15, varun_irr 03:16, all before a/parse.py 04:23 |
+| 5 | PASS | v1.0-freeze = dc8cc195…; RESULTS.md "First (pre-registered) score — commit dc8cc195…" |
+| 6 | PASS | banned-phrase grep over README, demo/, explorer/, docs/, AI_USAGE: 0 hits |
+| 7 | PASS | tracked .pdf 0, .docx 0 |
+| 8 | PASS | open [VERIFY]/[RE-CHECK]/[SNAPSHOT]/[confirm] tags: 0 |
+| 9 | PASS (re-check before submit) | README cites the DPHFW bulletin of Sat 12 Dec; search at this time found no Sun 13 Dec update |
+| 10 | PASS | matrix legend: "not evidence that the jurisdiction had no outbreak, or that it sent nothing to IDSP/IHIP" |
+| 11 | PASS | records_717: 780/780 human_review_required, 0 with detection/notification filled |
+| 12 | PASS | 9 limitation items incl. Kurnool with page link; K3 single annotator, K2 unverified added |
+| 13 | PASS | PRIOR_ART_AUDIT search log 16 rows; README §02 names 15 |
+| 14 | PASS | AI_USAGE: tools/models, lanes, human verification, LLM cost, Plan B label record + attestation |
+| 15 | OPEN (human) | repo public (HTTP 200 logged-out); the video is not recorded yet |
+| 16 | PASS | docs-check OK; `{{` count README 0, SCRIPT 0 |
+| 17 | PASS | timeline card banner names Varun Bajpai, pages 13–14; no narrative-date extractor output |

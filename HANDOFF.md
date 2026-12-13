@@ -20,7 +20,7 @@
 
 After the labels are committed there are no commits under `a/`, `scripts/` or `tools/`.
 
-**Freeze (Varun).** Plan A: Zainab's labels arrive by 14:15 IST.
+**Freeze (Varun).** Plan A: Zainab's labels arrive by 13:45 IST (go/no-go for Plan B; moved from 14:15 because solo labelling takes about 95 min).
 ```bash
 git pull && python3 eval/check_gt.py --k3            # Plan A gate: exit 0 (IRR, K1 and K3 labels complete)
 make eval                                            # writes eval/RESULTS.md (κ, K2 hand check) + merges numbers.json
@@ -38,9 +38,10 @@ The labels and the `make eval` outputs are committed **before** the tag, so the 
 scored on. (`score-holdout` refuses on any change under `ground_truth/`, `a/`, `scripts/`, `eval/` code or the scored
 outputs; it ignores `eval/RESULTS.md`, and `outputs/numbers.json` is not a scored input.)
 
-**Plan B (solo, labels not in by 14:15 IST; PLAYBOOK solo fallback, PREREG §0 "Varun labels them after the freeze").**
-`v1.0-code-freeze` plays the role of PREREG's parser freeze. `make score-holdout` needs the labels in the commit
-tagged `v1.0-freeze`, so that tag comes after the labels. Disclose this naming in STATE.md.
+**Plan B (solo, triggered at 13:45 IST if the labels are not in; PLAYBOOK solo fallback, PREREG §0 "Varun labels them after the freeze").**
+**PREREG §0 disclosure (log in STATE.md when Plan B runs):** `v1.0-code-freeze` locks the parser and the scored outputs
+before Varun opens any held-out PDF. It plays the role of PREREG's parser freeze, because `make score-holdout` requires
+the labels inside the commit tagged `v1.0-freeze`, so that tag can only come after the labels.
 ```bash
 git status --short && make verify-offline            # clean tree, exit 0
 git tag v1.0-code-freeze && git push origin v1.0-code-freeze   # parser + outputs locked BEFORE any holdout PDF is opened
@@ -57,6 +58,9 @@ Then continue as in Plan A from `grep -n "Verdict…"`. Solo-specific doc edits:
 computed" in LIMITATIONS (PLAYBOOK solo row). Strict `make check-numbers` passes with `k3_kappa` null, because no doc
 placeholder uses it, so this sentence is a human step. AI_USAGE.md then says Varun labelled the holdout after
 `v1.0-code-freeze` and that `zainab_irr.csv` was not labelled.
+
+**Video (HOSTILE #15).** Rehearse now; record the final 2:30 video only after `make score-holdout` and `make docs`, so the scored
+K1/K3 values (or the demoted wording) are on screen. A recording that says "pending" is a rehearsal, not the submission.
 
 **Demotions are a human step.** `scripts/render_docs.py` only substitutes numbers. If `eval/RESULTS.md` says:
 - K1 `DEMOTED: ours < 0.90`: move K1 to LIMITATIONS with the error taxonomy (PREREG §1), in `docs/README.src.md` and `docs/SCRIPT.src.md`.

@@ -53,5 +53,27 @@
     ]
   },
   "k5_n_events": 2,
-  "n_bulletins_gdrive": 64
+  "n_bulletins_gdrive": 64,
+  "tl_rows": 7006,
+  "tl_rows_with_date": 756,
+  "tl_rows_with_date_pct": 10.8,
+  "tl_mentions": 1268,
+  "tl_mentions_out_of_window": 66,
+  "tl_mentions_year_inferred": 11,
+  "tl_by_type": {
+    "death": 515,
+    "exposure": 194,
+    "other": 179,
+    "sample": 121,
+    "result": 98,
+    "onset": 91,
+    "admission": 56,
+    "response": 14
+  },
+  "tl_rows_emergence": 244,
+  "tl_emergence_before_start_n": 206,
+  "tl_emergence_before_start_gt7_n": 60,
+  "tl_emergence_after_start_n": 12,
+  "tl_emergence_delta_median": 2.0,
+  "tl_status": "exploratory: event types are cue heuristics; precision pending the human spot check in eval/ADDENDUM_TIMELINE.md"
 }

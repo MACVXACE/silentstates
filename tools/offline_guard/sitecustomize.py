@@ -23,13 +23,38 @@ def _run_shadowed_sitecustomize():
 _run_shadowed_sitecustomize()
 
 if os.environ.get("SILENTSTATES_OFFLINE") == "1":
-    import socket
+    import socket as _sock
 
-    class OfflineGuardError(ConnectionError):
-        pass
+    class OfflineGuardError(RuntimeError):
+        """Raised when network access is attempted while SILENTSTATES_OFFLINE=1."""
 
-    def _blocked(self, address, *args, **kwargs):
+    _LOOPBACK = {None, "", "localhost", "127.0.0.1", "::1"}
+    _orig_connect = _sock.socket.connect
+    _orig_connect_ex = _sock.socket.connect_ex
+    _orig_getaddrinfo = _sock.getaddrinfo
+
+    def _is_loopback(addr):
+        host = addr[0] if isinstance(addr, (tuple, list)) and len(addr) > 0 else addr
+        if isinstance(host, bytes):
+            host = host.decode("utf-8", errors="ignore")
+        return host in _LOOPBACK
+
+    def _guarded_connect(self, address, *args, **kwargs):
+        if _is_loopback(address):
+            return _orig_connect(self, address, *args, **kwargs)
         raise OfflineGuardError(f"SILENTSTATES_OFFLINE=1: network access blocked (connect to {address!r})")
 
-    socket.socket.connect = _blocked
-    socket.socket.connect_ex = _blocked
+    def _guarded_connect_ex(self, address, *args, **kwargs):
+        if _is_loopback(address):
+            return _orig_connect_ex(self, address, *args, **kwargs)
+        raise OfflineGuardError(f"SILENTSTATES_OFFLINE=1: network access blocked (connect_ex to {address!r})")
+
+    def _guarded_getaddrinfo(host, *args, **kwargs):
+        h = host.decode("utf-8", errors="ignore") if isinstance(host, bytes) else host
+        if h not in _LOOPBACK:
+            raise OfflineGuardError(f"SILENTSTATES_OFFLINE=1: network access blocked (resolve {h!r})")
+        return _orig_getaddrinfo(host, *args, **kwargs)
+
+    _sock.socket.connect = _guarded_connect
+    _sock.socket.connect_ex = _guarded_connect_ex
+    _sock.getaddrinfo = _guarded_getaddrinfo

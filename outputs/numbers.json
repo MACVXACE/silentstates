@@ -3,7 +3,7 @@
   "rows_clean": 6902,
   "n_bulletins": 145,
   "n_weeks_covered": 145,
-  "n_forms": null,
+  "n_forms": 780,
   "k1_ours": null,
   "k1_ours_ci": null,
   "k1_naive_default": null,
@@ -52,5 +52,6 @@
       0.9825
     ]
   },
-  "k5_n_events": 2
+  "k5_n_events": 2,
+  "n_bulletins_gdrive": 64
 }

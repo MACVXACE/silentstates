@@ -99,6 +99,14 @@ def compute(rows, headers):
     return out
 
 
+def gdrive_bulletins(manifest):
+    """Bulletins the official IDSP index links as Google Drive files (data/manifest.csv host == gdrive)."""
+    if not Path(manifest).exists():
+        return None
+    with open(manifest, newline="") as f:
+        return sum(r["host"] == "gdrive" for r in csv.DictReader(f))
+
+
 def merge(existing, computed):
     """Computed keys overwrite; every other existing key is kept; missing required keys become null."""
     merged = {k: existing.get(k) for k in REQUIRED_KEYS}
@@ -115,6 +123,7 @@ def main(argv=None):
     path = out / "numbers.json"
     existing = json.loads(path.read_text()) if path.exists() else {}
     computed = compute(load_rows(out / "outbreaks.csv"), load_headers(out / "week_headers.csv"))
+    computed["n_bulletins_gdrive"] = gdrive_bulletins(Path(__file__).resolve().parents[1] / "data" / "manifest.csv")
     forms = out / "records_717.csv"
     if forms.exists():                          # A9: one record per 7-1-7 pre-fill (make forms)
         with open(forms, newline="") as f:

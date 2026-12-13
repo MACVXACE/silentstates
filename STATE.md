@@ -444,9 +444,54 @@ demo: done in 0.13 s
 exit=0
 ```
 
+### Locked updates before Shift 2 (2026-12-13)
+- **K4b denominator** (ebfe5dd): `k4b_late_share` = true late_reported rows (excluding the 4 follow-up rows) / **all rows** = 766 / 7006 = **0.1093 (10.9 %)**. The A7 value 766/7002 = 0.1094 is superseded.
+- **Monday-Morning 7-1-7 Review Queue** in `a/demo.py`: the top 5 clean rows by signal count (triage disease, deaths ≥ 1, start→report > 7 d or late-reported section), then the most recent bulletin, then the most deaths. Each entry shows its `#page=N` link and `.docx` path. **Blinding:** the queue hides rows from the 15 held-out bulletins in `ground_truth/SPLIT.md` until `v1.0-freeze`. Lift that after the freeze.
+- `numbers.json` new key **`n_bulletins_gdrive` = 64** (from `data/manifest.csv` host = gdrive), so SCRIPT can cite 64/145.
+- **→ Lane B (Zainab), `demo/SCRIPT.md` 0:12:** replace the old "Two weeks glued into one file" beat with the verified finding: 64/145 bulletins are linked from the official index as Google Drive files (`{{n_bulletins_gdrive}}` / `{{n_bulletins}}`), the Wk 49 2025 PDF has a leftover "48th week" heading on page 2, and dates and UIDs are split across lines (`date_split_repaired` / `uid_split_repaired`; add to numbers.json first if narrated). The current line already has the Wk 49 heading and split dates; add the Drive count and split UIDs.
+
+### A9 — 7-1-7 Assessment Tool pre-fills (2026-12-13)
+- `a/era_rules.py`: the `rules` arm, shared by A9 and A10. 7 ERA regexes, deterministic, $0. `evidence_span` is a verbatim slice of action_text, ≤ 200 chars. Keywords were written from the tool v.2 action names, the golden WB Nipah row and a seeded sample of **non-holdout** rows. Health education "on vector control" does not count as ERA5.
+- `a/fill_717.py` (`make forms`):
+  - **Selection:** quality = clean AND (deaths ≥ 1 OR disease on `TRIAGE_DISEASES`). `TRIAGE_DISEASES` is a SilentStates list (Nipah, anthrax, mpox, CCHF, KFD, diphtheria, Zika, Chandipura, West Nile, JE, meningococcal, …), labelled in code as *not* an official priority list. **780 forms** (fatal 668, triage 210, both 98). `records_717.csv` maps 1:1 to the `.docx` files.
+  - **Template:** the official v.2 template from `data/raw`, after a structure check (Event name/location lines, milestone table, the 7 ERA names verbatim). It falls back to a replica labelled `SilentStates replica of 7-1-7 Assessment Tool v.2 — not the official file`. This run used the official template.
+  - **Page 1:** stamped `SilentStates machine pre-fill — human review required` (bold red). It also carries the UID, row_id, `page_anchor`, `pdf_sha256` and the bulletin's reporting date. `pdf_sha256` is only in the .docx: schema `form_717` is frozen and has no such field.
+  - **Emergence:** the bulletin's date of start (DD/MM/YY), labelled a proxy.
+  - **Detection / notification:** date blank; narrative "Not separable from the IDSP bulletin; left blank: human review required."
+  - **ERA rows:** date blank (dates are never read from the Comments column). The narrative quotes the verbatim span, or says "Not mentioned in bulletin action text".
+- **`.docx` not committed:** `outputs/records_717/` is gitignored (70 MB, and each file embeds the official template, whose licence is unverified). `records_717.csv` is committed and schema-checked. On a fresh clone, `make fetch && make forms` regenerates the forms, and the demo queue prints "(run make fetch && make forms)".
+- `numbers.json`: `n_forms` = rows of `records_717.csv` = **780** (computed in `a.numbers.main`).
+- WB Nipah form checked by hand: `outputs/records_717/WB-PAR-2026-3-76_e42c3d855a49172d.docx`. Page 1 has the stamp, the sha256 `7706df3d…` and `…24052485791772688905.pdf#page=13`. Emergence 13/01/26. Detection and notification are blank. ERA3 quotes the RT-PCR / NIV Pune sentence, ERA5 the quarantine sentence. ERA1 and ERA7 are not mentioned.
+- Tests: `tests/unit/test_fill_717.py` (9), plus `test_numbers.py` (+3) and `test_demo.py` (queue assertions).
+- **Process note:** merge commit b3443fc ("Merge Lane B tooling…") was made outside this agent session while A9 was uncommitted. It swept the A9 code, tests and `.gitignore` in with an intermediate `records_717.csv`. The A9 commit after it carries the final `records_717.csv`/`numbers.json` and this entry.
+
+Pass command `make forms && make check-schema && make test-unit`, real stdout:
+```
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m a.fill_717 --in outputs/outbreaks.csv --template data/raw/717_assessment_tool_v2.docx --out outputs
+forms: 780 records (method=rules) -> outputs/records_717.csv; 780 .docx -> outputs/records_717/ (official v.2 template)
+selection: clean rows with deaths>=1 or triage disease: fatal=668, triage=210, both=98
+rules evidenced per action: ERA1=752, ERA2=170, ERA3=453, ERA4=381, ERA5=188, ERA6=757, ERA7=44
+forms: done in 55.1 s
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 scripts/check_schema.py --schema schema.json --outputs outputs
+  SKIP errata.csv: no schema definition mapped
+  OK   filing_matrix.csv: 5220 rows vs #/$defs/filing_cell, 0 errors
+  SKIP interval_outliers.csv: no schema definition mapped
+  SKIP naive_default.csv: no schema definition mapped
+  SKIP naive_tuned.csv: no schema definition mapped
+  SKIP numbers.json: no schema definition mapped
+  OK   outbreaks.csv: 7006 rows vs #/$defs/outbreak, 0 errors
+  OK   records_717.csv: 780 rows vs #/$defs/form_717, 0 errors
+  OK   week_headers.csv: 145 rows vs #/$defs/week_header, 0 errors
+check-schema: 0 errors
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/unit -q
+........................................................................ [ 35%]
+........................................................................ [ 70%]
+............................................................             [100%]
+204 passed, 6 warnings in 2.37s
+```
+
 ## Next
-- **STOP for `/clear`, then Shift 2: A9 → A12** (per PLAYBOOK).
-  - A9 forms: `records_717.csv` + `.docx`, fills `n_forms`.
+- **Shift 2:** A9 done; A10 next, then A11–A12 (per PLAYBOOK).
   - A10–A11 ablation: rules arm, LLM cache, `make ablation` offline replay.
   - A12: `make verify-offline` fully green on a fresh clone.
 - Keep `outputs/numbers.json` merge-only: `make numbers` rewrites only the Lane A keys.

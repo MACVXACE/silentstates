@@ -76,3 +76,10 @@ def test_n_forms_counts_records_717_rows(tmp_path):
     (tmp_path / "records_717.csv").write_text("row_id,x\na,1\nb,2\n")
     N.main(["--outputs", str(tmp_path)])
     assert json.loads((tmp_path / "numbers.json").read_text())["n_forms"] == 2
+
+
+def test_gdrive_bulletins_counted_from_manifest(tmp_path):
+    m = tmp_path / "manifest.csv"
+    m.write_text("bulletin_year,host,url\n2024,gdrive,u1\n2024,gdrive,u2\n2025,idsp,u3\n")
+    assert N.gdrive_bulletins(m) == 2
+    assert N.gdrive_bulletins(tmp_path / "missing.csv") is None

@@ -10,7 +10,7 @@ RAW   := data/raw
 OUT   := outputs
 
 .PHONY: all fetch parse matrix numbers forms ablation ablation-check ablation-live eval check-schema check-numbers \
-        check-numbers-prefreeze docs docs-check timeline test-unit test-exploratory test-golden demo-offline \
+        check-numbers-prefreeze docs docs-check test-unit test-app test-golden demo-offline \
         verify-offline score-holdout clean help
 
 help:            ## list targets
@@ -63,39 +63,27 @@ docs:            ## render README.md + demo/SCRIPT.md from docs/*.src.md and num
 docs-check:      ## fail if README.md / demo/SCRIPT.md are stale vs their sources
 	$(OFF) $(PY) scripts/render_docs.py --check
 
-timeline:        ## EXPLORATORY: dated evidence from notes -> outputs/timeline_evidence.csv + tl_* keys (eval/ADDENDUM_TIMELINE.md)
-	$(OFF) $(PY) -m exploratory.timeline --in $(OUT)/outbreaks.csv --out $(OUT)/timeline_evidence.csv --numbers $(OUT)/numbers.json
-
 test-unit:       ## pure-function tests (date/UID repair, office-line strip, state resolution); no PDFs needed
 	$(OFF) $(PY) -m pytest tests/unit -q
-
-test-exploratory: ## timeline extractor unit tests + verbatim-quote invariant on the committed evidence
-	$(OFF) $(PY) -m pytest tests/exploratory -q
 
 test-app:        ## local app server tests (loopback only; the guard allows loopback)
 	$(OFF) $(PY) -m pytest explorer/tests -q
 
 test-golden:     ## needs data/raw; 5 edge-case pages pinned by sha256
-	@test -d $(RAW) || (echo "SKIP test-exploratory: ## timeline extractor unit tests + verbatim-quote invariant on the committed evidence
-	$(OFF) $(PY) -m pytest tests/exploratory -q
-
-test-app:        ## local app server tests (loopback only; the guard allows loopback)
-	$(OFF) $(PY) -m pytest explorer/tests -q
-
-test-golden: raw PDFs not present (run make fetch)"; exit 0)
+	@test -d $(RAW) || (echo "SKIP test-golden: raw PDFs not present (run make fetch)"; exit 0)
 	$(OFF) $(PY) -m pytest tests/golden -q
 
 demo-offline:    ## < 10 s, committed outputs only: headline table, 1 row + #page link, opens explorer/matrix.html path
 	$(OFF) $(PY) -c 'import subprocess,sys; subprocess.run(sys.argv[1:], timeout=10, check=True)' $(PY) -m a.demo --outputs $(OUT)
 
-verify-offline: check-schema test-unit test-exploratory test-app ablation-check eval check-numbers-prefreeze docs-check demo-offline  ## what a judge runs on a fresh clone
+verify-offline: check-schema test-unit test-app ablation-check eval check-numbers-prefreeze docs-check demo-offline  ## what a judge runs on a fresh clone
 
 score-holdout:   ## run ONCE at freeze; refuses if HEAD is not tagged v1.0-freeze
 	@git describe --exact-match --tags HEAD | grep -q '^v1.0-freeze$$' || (echo "not at v1.0-freeze"; exit 3)
 	$(OFF) $(PY) eval/eval.py --k1 --k3 --holdout --record-commit --out eval/RESULTS.md --numbers $(OUT)/numbers.json \
 	    --k3-rules $(OUT)/records_717_rules.csv --k3-llm $(OUT)/records_717_llm.csv --ablation $(OUT)/ablation.json
 
-all: fetch parse matrix numbers forms ablation timeline eval docs check-schema check-numbers-prefreeze demo-offline
+all: fetch parse matrix numbers forms ablation eval docs check-schema check-numbers-prefreeze demo-offline
 
 clean:
 	rm -rf $(RAW) .pytest_cache

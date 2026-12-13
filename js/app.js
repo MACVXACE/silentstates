@@ -1,7 +1,7 @@
-import { load, pageImage, SOURCE } from "./data.js?v=cinema2";
-import { $, $$, esc, fmtInt, fmtDate, weekLabel, coverLabel, flagInfo, reviewReasons, STATUS, SECTION, tip, toast, copyText, drawMatrix, hitMatrix, CELL_TEXT, BRAND_SVG, FLAGS, shortJur } from "./shared.js?v=cinema2";
-import { draftHTML } from "./views.js?v=cinema2";
-import { toCSV, toXLSX, download } from "./export.js?v=cinema2";
+import { load, pageImage, SOURCE } from "./data.js?v=cinema3";
+import { $, $$, esc, fmtInt, fmtDate, weekLabel, coverLabel, flagInfo, reviewReasons, STATUS, SECTION, tip, toast, copyText, drawMatrix, hitMatrix, CELL_TEXT, BRAND_SVG, FLAGS, shortJur } from "./shared.js?v=cinema3";
+import { draftHTML } from "./views.js?v=cinema3";
+import { toCSV, toXLSX, download } from "./export.js?v=cinema3";
 
 $$("[data-brand]").forEach((el) => (el.outerHTML = BRAND_SVG));
 
@@ -85,8 +85,10 @@ qInput.addEventListener("input", () => {
   qT = setTimeout(() => {
     S.q = qInput.value.trim();
     S.records.page = 0;
+    S.records.sortClicked = false; // a new search ranks by relevance until a column header is clicked
     if (currentView !== "records") location.hash = "#/records";
     else renderRecords();
+    view.scrollTop = 0;
   }, 140);
 });
 qInput.addEventListener("keydown", (e) => { if (e.key === "Escape") { qInput.value = ""; qInput.dispatchEvent(new Event("input")); qInput.blur(); } if (e.key === "Enter") { const first = $("table.grid tbody tr"); first?.focus(); } });
@@ -116,6 +118,17 @@ function matchesQ(r, q) {
   const hay = (r.disease + " " + r.district + " " + r.state + " " + (r.uid || r.uidRaw || "") + " " + r.action + " " + r.id).toLowerCase();
   return q.toLowerCase().split(/\s+/).every((t) => hay.includes(t));
 }
+// Relevance tier for one search term: 0 district/state exact or prefix, 1 disease/UID exact or prefix,
+// 2 substring in district/state/disease/UID, 3 only in the comment text or record id.
+function termTier(r, t) {
+  const place = [r.district, r.state].map((x) => (x || "").toLowerCase());
+  const code = [r.disease, r.uid || r.uidRaw || ""].map((x) => (x || "").toLowerCase());
+  if (place.some((x) => x.startsWith(t))) return 0;
+  if (code.some((x) => x.startsWith(t))) return 1;
+  if (place.concat(code).some((x) => x.includes(t))) return 2;
+  return 3;
+}
+function relevance(r, q) { return q.toLowerCase().split(/\s+/).filter(Boolean).reduce((n, t) => n + termTier(r, t), 0); }
 function hl(text, q) {
   const s = esc(text);
   if (!q) return s;
@@ -182,17 +195,31 @@ function layoutMx() {
   mx = { cols, rows, cells: ds.cells, cw, ch, gap: 1, cursor: mx?.cursor || null };
   $("#mx-rows").style.gridTemplateRows = `repeat(${rows.length}, ${ch + 1}px)`;
   $("#mx-rows").style.lineHeight = `${ch}px`;
-  $("#mx-rows").innerHTML = rows.map((j, i) => `<button data-row="${i}" title="${esc(j)}" tabindex="-1">${esc(shortJur(j))}</button>`).join("") || `<span class="faint" style="font-size:12px">No match</span>`;
+  $("#mx-rows").innerHTML = rows.map((j, i) => `<button data-row="${i}" title="${esc(j)}" tabindex="-1">${esc(shortJur(j))}</button>`).join("") || mxNoRowHTML();
   let html = "", last = null;
   cols.forEach((w, i) => { if (w.year !== last) { html += `<span style="left:${i * (cw + 1)}px">${w.year}</span>`; last = w.year; } });
   $("#mx-years").innerHTML = html;
   const inS = cols.filter((w) => w.inSample).length;
   $("#mx-count").textContent = `${rows.length} jurisdictions · ${cols.length} weeks (${inS} in sample)`;
-  $$("#mx-rows button").forEach((b) => b.addEventListener("click", () => {
+  $("#mx-to-records")?.addEventListener("click", () => {
+    S.q = S.matrix.jur.trim(); qInput.value = S.q;
+    Object.assign(S.records, { page: 0, sortClicked: false });
+    location.hash = "#/records";
+    view.scrollTop = 0;
+  });
+  $$("#mx-rows button[data-row]").forEach((b) => b.addEventListener("click", () => {
     const sel = S.matrix.sel, j = rows[+b.dataset.row];
     const w = sel && cols.find((c) => c.key === sel.week) || cols.find((c) => c.inSample);
     if (w) selectCell(w.key, j);
   }));
+}
+// No State/UT matches the filter: offer a search of the records (e.g. a district such as "Chennai") instead of a dead end.
+function mxNoRowHTML() {
+  const q = S.matrix.jur.trim();
+  const n = q ? ds.records.filter((r) => matchesQ(r, q)).length : 0;
+  if (!n) return `<span class="faint" style="font-size:12px">No match</span>`;
+  return `<div style="font-size:11px;line-height:1.4;text-align:right;color:var(--text-3)">Not a State/UT.
+    <button id="mx-to-records" style="white-space:normal;text-align:right;line-height:1.4;padding:4px 2px;color:var(--text);text-decoration:underline">Search ${fmtInt(n)} record${n === 1 ? "" : "s"} for “${esc(q)}” →</button></div>`;
 }
 function drawMx() {
   if (!mx) return;
@@ -280,7 +307,11 @@ function filteredRecords() {
   const [k, dir] = F.sort;
   const key = { week: (r) => ds.weeksByKey.get(r.week).i * 1000 + r.page, place: (r) => r.state + r.district, disease: (r) => r.disease.toLowerCase(),
     cases: (r) => r.cases ?? -1, deaths: (r) => r.deaths ?? -1, start: (r) => r.dateStart || "" }[k];
-  rs.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
+  const bySort = (a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * dir; };
+  if (S.q && !F.sortClicked) {
+    const rel = new Map(rs.map((r) => [r.id, relevance(r, S.q)]));
+    rs.sort((a, b) => rel.get(a.id) - rel.get(b.id) || bySort(a, b));
+  } else rs.sort(bySort);
   return rs;
 }
 function renderRecords() {
@@ -331,7 +362,7 @@ function renderRecords() {
   $("#f-form").addEventListener("click", () => { F.form = !F.form; rerender(); });
   const clear = () => { Object.assign(F, { state: "", disease: "", section: "", quality: "", status: "", form: false, page: 0 }); S.q = ""; qInput.value = ""; renderRecords(); };
   $("#f-clear")?.addEventListener("click", clear); $("#f-clear2")?.addEventListener("click", clear);
-  $$("[data-sort]").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.sort; F.sort = [k, F.sort[0] === k ? -F.sort[1] : (k === "place" || k === "disease" ? 1 : -1)]; renderRecords(); $(`[data-sort="${k}"]`)?.focus(); }));
+  $$("[data-sort]").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.sort; F.sort = [k, F.sort[0] === k ? -F.sort[1] : (k === "place" || k === "disease" ? 1 : -1)]; F.sortClicked = true; renderRecords(); $(`[data-sort="${k}"]`)?.focus(); }));
   $("#pg-prev")?.addEventListener("click", () => { F.page--; renderRecords(); view.scrollTop = 0; });
   $("#pg-next")?.addEventListener("click", () => { F.page++; renderRecords(); view.scrollTop = 0; });
   const ids = rs.map((r) => r.id);

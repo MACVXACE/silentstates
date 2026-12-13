@@ -1,7 +1,7 @@
-import { load, pageImage } from "./data.js?v=cinema2";
-import { draftHTML } from "./views.js?v=cinema2";
-import { lens } from "./lens.js?v=cinema2";
-import { $, $$, esc, fmtInt, fmtDate, weekLabel, coverLabel, flagInfo, reviewReasons, STATUS, SECTION, tip, toast, initNav, copyText, drawMatrix, hitMatrix, CELL_TEXT, BRAND_SVG, reduceMotion } from "./shared.js?v=cinema2";
+import { load, pageImage } from "./data.js?v=cinema3";
+import { draftHTML } from "./views.js?v=cinema3";
+import { lens } from "./lens.js?v=cinema3";
+import { $, $$, esc, fmtInt, fmtDate, weekLabel, coverLabel, flagInfo, reviewReasons, STATUS, SECTION, tip, toast, initNav, copyText, drawMatrix, hitMatrix, CELL_TEXT, BRAND_SVG, reduceMotion } from "./shared.js?v=cinema3";
 
 $$("[data-brand]").forEach((el) => (el.outerHTML = BRAND_SVG));
 initNav();

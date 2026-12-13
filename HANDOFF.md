@@ -20,17 +20,43 @@
 
 After the labels are committed there are no commits under `a/`, `scripts/` or `tools/`.
 
-**Freeze (Varun):**
+**Freeze (Varun).** Plan A: Zainab's labels arrive by 14:15 IST.
 ```bash
-git status --short                                   # must be empty
-python3 eval/check_gt.py --k3                       # must exit 0 (all labels complete) before tagging
-git tag v1.0-freeze && make score-holdout && make check-numbers
-grep -n "Verdict\|K3 verdict\|Gate:" eval/RESULTS.md  # read the PREREG §1 verdicts (see below) BEFORE make docs
-make docs                                            # fills the scored values into README/SCRIPT (it does not apply demotions)
-git add eval/RESULTS.md eval/holdout_scores.jsonl outputs/numbers.json README.md demo/SCRIPT.md
-git commit -m "Score holdout at v1.0-freeze"
-git push origin main --tags
+git pull && python3 eval/check_gt.py --k3            # Plan A gate: exit 0 (IRR, K1 and K3 labels complete)
+make eval                                            # writes eval/RESULTS.md (κ, K2 hand check) + merges numbers.json
+git add ground_truth/ eval/RESULTS.md outputs/numbers.json STATE.md
+git commit -m "Labels (Zainab, no AI) + make eval before freeze" && git push
+make verify-offline && git status --short            # exit 0, and status must print nothing
+git tag v1.0-freeze && make score-holdout            # STOP here: read the verdicts before rendering anything
+grep -n "Verdict\|K3 verdict\|Gate:\|BLOCKED" eval/RESULTS.md   # PREREG §1 verdicts; apply demotions (below)
+make docs && make check-numbers && make docs-check   # strict: 0 pending
+# AI_USAGE.md: replace "in progress at the time of writing" with the final label status (who labelled what)
+git add eval/RESULTS.md eval/holdout_scores.jsonl outputs/numbers.json README.md demo/SCRIPT.md docs/ AI_USAGE.md STATE.md
+git commit -m "Score holdout at v1.0-freeze" && git push origin main --tags
 ```
+The labels and the `make eval` outputs are committed **before** the tag, so the tagged commit holds the labels it is
+scored on. (`score-holdout` refuses on any change under `ground_truth/`, `a/`, `scripts/`, `eval/` code or the scored
+outputs; it ignores `eval/RESULTS.md`, and `outputs/numbers.json` is not a scored input.)
+
+**Plan B (solo, labels not in by 14:15 IST; PLAYBOOK solo fallback, PREREG §0 "Varun labels them after the freeze").**
+`v1.0-code-freeze` plays the role of PREREG's parser freeze. `make score-holdout` needs the labels in the commit
+tagged `v1.0-freeze`, so that tag comes after the labels. Disclose this naming in STATE.md.
+```bash
+git status --short && make verify-offline            # clean tree, exit 0
+git tag v1.0-code-freeze && git push origin v1.0-code-freeze   # parser + outputs locked BEFORE any holdout PDF is opened
+# Varun labels k1_rows.csv + k3_actions.csv from the PDFs (ANNOTATION_GUIDE.md), no AI, no outputs/ open
+python3 eval/check_gt.py --k3 | grep -E "k1_rows|k3_actions"   # Plan B gate: both lines OK (zainab_irr stays PENDING)
+git diff --stat v1.0-code-freeze -- a scripts tools schema.json eval/*.py outputs   # must print nothing
+make eval
+git add ground_truth/ eval/RESULTS.md outputs/numbers.json STATE.md
+git commit -m "Holdout labels (Varun, solo, after v1.0-code-freeze, no AI)" && git push
+git status --short                                   # must print nothing
+git tag v1.0-freeze && make score-holdout            # STOP: read verdicts; κ is not computed (single annotator)
+```
+Then continue as in Plan A from `grep -n "Verdict…"`. Solo-specific doc edits: K3 is "single annotator, κ not
+computed" in LIMITATIONS (PLAYBOOK solo row). Strict `make check-numbers` passes with `k3_kappa` null, because no doc
+placeholder uses it, so this sentence is a human step. AI_USAGE.md then says Varun labelled the holdout after
+`v1.0-code-freeze` and that `zainab_irr.csv` was not labelled.
 
 **Demotions are a human step.** `scripts/render_docs.py` only substitutes numbers. If `eval/RESULTS.md` says:
 - K1 `DEMOTED: ours < 0.90`: move K1 to LIMITATIONS with the error taxonomy (PREREG §1), in `docs/README.src.md` and `docs/SCRIPT.src.md`.

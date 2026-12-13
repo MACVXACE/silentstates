@@ -32,7 +32,7 @@ forms:           ## -> outputs/records_717.csv + outputs/records_717/*.docx. Use
                  ## a/fill_717.py falls back to a replica whose page 1 is labelled 'SilentStates replica of 7-1-7 Assessment Tool v.2 — not the official file'
 	$(OFF) $(PY) -m a.fill_717 --in $(OUT)/outbreaks.csv --template $(RAW)/717_assessment_tool_v2.docx --out $(OUT)
 
-ablation:        ## OFFLINE replay of outputs/llm_cache.jsonl; fails if any decision is uncached
+ablation:        ## OFFLINE replay of outputs/llm_cache.jsonl; fails if any decision is uncached. -> ablation.json + records_717_{rules,llm}.csv (25 SPLIT rows)
 	$(OFF) $(PY) -m a.llm_arm --replay-only --cache $(OUT)/llm_cache.jsonl --out $(OUT)/ablation.json
 
 ablation-live:   ## NETWORK. Fill the cache once (temp 0, USD 5 hard cap)
@@ -61,7 +61,8 @@ verify-offline: check-schema test-unit ablation eval check-numbers demo-offline 
 
 score-holdout:   ## run ONCE at freeze; refuses if HEAD is not tagged v1.0-freeze
 	@git describe --exact-match --tags HEAD | grep -q '^v1.0-freeze$$' || (echo "not at v1.0-freeze"; exit 3)
-	$(OFF) $(PY) eval/eval.py --k1 --k3 --holdout --record-commit --out eval/RESULTS.md --numbers $(OUT)/numbers.json
+	$(OFF) $(PY) eval/eval.py --k1 --k3 --holdout --record-commit --out eval/RESULTS.md --numbers $(OUT)/numbers.json \
+	    --k3-rules $(OUT)/records_717_rules.csv --k3-llm $(OUT)/records_717_llm.csv --ablation $(OUT)/ablation.json
 
 all: fetch parse matrix numbers forms ablation eval check-schema check-numbers demo-offline
 

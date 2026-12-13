@@ -51,7 +51,7 @@ def test_rules_seven_actions_verbatim_spans():
     assert [a["action_id"] for a in out] == R.ERA_IDS
     status = {a["action_id"]: a["status"] for a in out}
     assert status == {"ERA1_investigate_or_deploy": "evidenced_in_text", "ERA2_epi_analysis_risk_assessment":
-                      "evidenced_in_text", "ERA3_lab_confirmation": "evidenced_in_text", "ERA4_case_mgmt_ipc":
+                      "not_evidenced", "ERA3_lab_confirmation": "evidenced_in_text", "ERA4_case_mgmt_ipc":
                       "evidenced_in_text", "ERA5_community_countermeasures": "not_evidenced",
                       "ERA6_risk_comm_engagement": "evidenced_in_text", "ERA7_coordination_mechanism": "not_evidenced"}
     for a in out:
@@ -77,6 +77,14 @@ def test_health_education_on_vector_control_is_not_a_countermeasure():
     assert out["ERA6_risk_comm_engagement"] == "evidenced_in_text"
     q = {a["action_id"]: a["status"] for a in R.classify_rules("Symptomatic contacts were quarantined at home.")}
     assert q["ERA5_community_countermeasures"] == "evidenced_in_text"
+    g = {a["action_id"]: a["status"] for a in R.classify_rules(
+        "House to house survey was done. 3 stool samples were collected. A line list was analysed. "
+        "A joint team with the veterinary department visited. Community meetings were held.")}
+    assert all(g[e] == "evidenced_in_text" for e in ("ERA1_investigate_or_deploy", "ERA2_epi_analysis_risk_assessment",
+               "ERA3_lab_confirmation", "ERA6_risk_comm_engagement", "ERA7_coordination_mechanism"))
+    assert g["ERA4_case_mgmt_ipc"] == "not_evidenced" and g["ERA5_community_countermeasures"] == "not_evidenced"
+    lab = {a["action_id"]: a["status"] for a in R.classify_rules("E. coli was isolated on culture.")}
+    assert lab["ERA3_lab_confirmation"] == "evidenced_in_text" and lab["ERA4_case_mgmt_ipc"] == "not_evidenced"
 
 
 # ---------------- selection, records, queue ----------------

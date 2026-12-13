@@ -490,18 +490,75 @@ SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/
 204 passed, 6 warnings in 2.37s
 ```
 
+### A10 — K3 ablation arm `a/llm_arm.py` (2026-12-13; live run pending, Varun runs it)
+- **Rules aligned with the label spec:** `a/era_rules.py` now implements `ground_truth/ANNOTATION_GUIDE.md` "Evidence that counts", the same definitions the annotator and the LLM prompt use. Changes:
+  - ERA1 gains house-to-house, active case search and contact tracing.
+  - ERA2 is analysis only (line list, epi curve, risk assessment, source identified).
+  - ERA3 counts samples collected/sent/tested.
+  - ERA4 gains isolation; ERA6 gains community meetings; ERA7 = committee or joint team (bare "meeting" dropped).
+  - The A9 forms were regenerated: still 780 forms; evidenced per action ERA1 759, ERA2 3, ERA3 620, ERA4 386, ERA5 205, ERA6 757, ERA7 38.
+  - No held-out text was used.
+- **P1 (ERA names vs tool v.2):** the official v.2 milestone table rows 5–11 match ERA1–7 verbatim and in order. `fill_717.template_ok` re-checks this on every `make forms`.
+- `a/llm_arm.py`:
+  - **Coordinates:** the SPLIT.md canonical draw list. (pdf_sha256, page, k) → the k-th row on that page of `outbreaks.csv` (file order = top-down), with the SPLIT wrap rule. On the real corpus: **25/25 mapped, 0 wrapped, 0 unmapped. The IRR mapping check against Varun's own uid labels gives 10/10** (count only). 24 of the 25 rows are clean, 1 is flagged.
+  - **Blinding:** no label CSV is read. stdout and `ablation.json` hold counts, row_ids and statuses only, never action_text. Evidence spans go only to `records_717_{rules,llm}.csv`.
+  - **rules:** `era_rules.classify_rules`, $0.
+  - **llm:** default `gemini-3.5-flash-lite` via `…/v1beta/models/{model}:generateContent`. temperature 0, `responseMimeType: application/json`, fixed prompt (sha256 in `ablation.json` `prompt_sha256`).
+  - **API key:** read from `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) and sent **only** in the `x-goog-api-key` header. Everything written or printed passes through a redactor, and tests assert the key is absent from the URL, cache, ablation.json, both CSVs and stdout.
+  - **Pacing and budget:** 4 s between calls; backoff 4/8/16/32/64 s on HTTP 429. Another HTTP error stops the run (cached rows kept; a re-run resumes). Budget: the list-price estimate may not exceed `--budget-usd`, clamped to USD 5.
+  - **Cache:** `outputs/llm_cache.jsonl`, one line per HTTP 200, keyed by sha256(model, prompt hash, action_text). `--replay-only` (= `make ablation`, offline guard) fails if any row is uncached.
+  - **Substring guard:** an `evidence_span` that is not a case-insensitive substring of action_text is dropped (null, status kept) and counted in `ablation.json` `arms.llm.spans_rejected`. A kept span is re-cut from the source, so its casing is verbatim. Malformed model output becomes `parse_failures`, and that row has no llm prediction (eval counts it as missing).
+  - **Cost:** `cost_usd: 0.0` (free tier) plus `arms.llm.cost_usd_list_price_estimate` from token counts. **[VERIFY]** The list price is a placeholder (Gemini 2.5 Flash-Lite, USD 0.10 / 0.40 per 1M in/out); override with `--price-in/--price-out`.
+  - **Outputs:** `outputs/ablation.json`, plus `outputs/records_717_rules.csv` and `outputs/records_717_llm.csv` (form_717 shape, 25 rows each; check-schema SKIPs both by stem).
+- **K3 interface (→ Lane B):** K3 predictions for the 25 SPLIT rows live in `records_717_rules.csv` / `records_717_llm.csv`, not `records_717.csv`. `records_717.csv` stays the 780-form product, so `n_forms` is not inflated by evaluation rows. `make score-holdout` now passes `--k3-rules $(OUT)/records_717_rules.csv --k3-llm $(OUT)/records_717_llm.csv --ablation $(OUT)/ablation.json`. **Request:** add `outputs/records_717_rules.csv` to the `--holdout` dirty-tree input list in `eval/eval.py` (around line 377).
+- Tests: `tests/unit/test_llm_arm.py` (11): SPLIT parsing (incl. the real 25), mapping and wrap, rules determinism, the substring guard (case-insensitive, verbatim re-cut, rejection count), malformed output, 429 backoff, request shape (key only in the header), live → cache → offline replay with identical predictions and the key never persisted or printed, replay fails when uncached, budget stop, live requires a key. `test_fill_717.py` gained label-spec rule cases.
+
+Pass command `make test-unit` (run together with `make forms && make numbers && make check-schema`), real stdout:
+```
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m a.fill_717 --in outputs/outbreaks.csv --template data/raw/717_assessment_tool_v2.docx --out outputs
+forms: 780 records (method=rules) -> outputs/records_717.csv; 780 .docx -> outputs/records_717/ (official v.2 template)
+selection: clean rows with deaths>=1 or triage disease: fatal=668, triage=210, both=98
+rules evidenced per action: ERA1=759, ERA2=3, ERA3=620, ERA4=386, ERA5=205, ERA6=757, ERA7=38
+forms: done in 26.4 s
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m a.numbers --outputs outputs
+numbers: wrote outputs/numbers.json (22 Lane A keys); required keys still null: k1_ours, k1_ours_ci, k1_naive_default, k1_naive_tuned, k1_baseline, k3_rules_f1, k3_llm_f1, k3_llm_cost, k3_kappa, freeze_commit
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 scripts/check_schema.py --schema schema.json --outputs outputs
+  SKIP errata.csv: no schema definition mapped
+  OK   filing_matrix.csv: 5220 rows vs #/$defs/filing_cell, 0 errors
+  SKIP interval_outliers.csv: no schema definition mapped
+  SKIP naive_default.csv: no schema definition mapped
+  SKIP naive_tuned.csv: no schema definition mapped
+  SKIP numbers.json: no schema definition mapped
+  OK   outbreaks.csv: 7006 rows vs #/$defs/outbreak, 0 errors
+  OK   records_717.csv: 780 rows vs #/$defs/form_717, 0 errors
+  OK   week_headers.csv: 145 rows vs #/$defs/week_header, 0 errors
+check-schema: 0 errors
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m pytest tests/unit -q
+........................................................................ [ 33%]
+........................................................................ [ 66%]
+.......................................................................  [100%]
+215 passed, 6 warnings in 1.68s
+```
+
+`make ablation` before the live run (expected to fail: the cache is empty), real stdout:
+```
+SILENTSTATES_OFFLINE=1 PYTHONPATH=tools/offline_guard:. python3 -m a.llm_arm --replay-only --cache outputs/llm_cache.jsonl --out outputs/ablation.json
+coordinates: 25 in SPLIT.md; mapped 25 (irr 10, holdout 15), wrapped 0, unmapped 0
+ablation: 25 of 25 rows (175 decisions) uncached in outputs/llm_cache.jsonl; run `make ablation-live` first
+make: *** [ablation] Error 1
+```
+
 ## Next
-- **Shift 2:** A9 done; A10 next, then A11–A12 (per PLAYBOOK).
-  - A10–A11 ablation: rules arm, LLM cache, `make ablation` offline replay.
-  - A12: `make verify-offline` fully green on a fresh clone.
+- **Varun, in your own shell (network):** `export GEMINI_API_KEY=…` then `make ablation-live`, then `make ablation` (offline replay must be green). Commit `outputs/llm_cache.jsonl`, `outputs/ablation.json`, `outputs/records_717_rules.csv` and `outputs/records_717_llm.csv`, and paste both stdouts here. If the model id returns 404, re-run with `--model <id>`: the cache key includes the model.
+- Then A11 (`make all && make verify-offline`) and A12 (HANDOFF.md, push).
 - Keep `outputs/numbers.json` merge-only: `make numbers` rewrites only the Lane A keys.
 - **Lane B (→ Zainab):**
   - Create `README.md` from `README_TOP.md`.
   - `eval/eval.py` must merge K1/K3 keys into numbers.json (don't overwrite Lane A keys).
   - `make check-numbers` lists the literal numbers needing a PRIOR_ART_AUDIT source: 774, 78.31/82.01/83.40 %, 6,948, 27 %, …
   - Late-section rows have no Date of Reporting, so label `date_reported` blank.
-  - K4b choice (follow-up rows excluded) needs confirming against the PREREG wording "share of all rows".
-  - SCRIPT 0:12 says "Wk 6–7 2026 combined PDF", but the parsed corpus has **no** combined bulletin: every `epi_week_first == epi_week_last` and Wk 7 2026's UIDs are all week 7. That beat needs re-checking before narration.
+  - ~~K4b choice~~ locked before Shift 2: 766 / 7006 = 10.9 % (follow-up rows out of the numerator only).
+  - SCRIPT 0:12: see "Locked updates before Shift 2" (64/145 Drive-hosted, Wk 49 2025 leftover heading, split dates/UIDs).
 
 ## Open risks
 - **2026 wk41 (held-out bulletin): 35 rows `date_unparsed`.** No non-holdout bulletin shows this pattern, and the PDF may not be opened before freeze, so the cause is unknown. It may cost K1 date fields on holdout row `2026 wk41 p5 k1`. Fix only after `v1.0-freeze` (scored as a second, labelled score, PREREG §0).

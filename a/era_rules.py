@@ -6,7 +6,8 @@ Labels follow PREREG K3: `evidenced_in_text` / `not_evidenced`, judged from acti
 the bulletin text does not mention the action, not that it did not happen. The evidence_span is a verbatim slice of
 action_text (<= 200 chars, the schema maxLength), so it is always an exact substring.
 
-The keyword lists were written from the 7-1-7 Assessment Tool v.2 action names and non-held-out rows only.
+The keyword lists implement the K3 label definitions in ground_truth/ANNOTATION_GUIDE.md ("Evidence that counts"),
+checked against the 7-1-7 Assessment Tool v.2 action names, the golden WB Nipah row and non-held-out rows only.
 Standard library only.
 """
 import re
@@ -26,19 +27,26 @@ ERA_NAMES = ["Initiate investigation or deploy investigation/response team",
              "Establish a coordination mechanism"]
 
 RULES = {
-    "ERA1_investigate_or_deploy": r"\bRRTs?\b|rapid response team|investigat|team visited|deployed",
-    "ERA2_epi_analysis_risk_assessment": r"house[- ]to[- ]house|active (?:case )?search|active surveillance|"
-                                         r"case search|line[- ]?list|risk assessment|epidemiolog|contact tracing|"
-                                         r"\bsurvey (?:was |were )?(?:done|conducted|carried)",
-    "ERA3_lab_confirmation": r"\bpositive\b|\bconfirmed\b|\bisolated\b",
+    "ERA1_investigate_or_deploy": r"\bRRTs?\b|rapid response team|investigat|team visited|deployed|"
+                                  r"house[- ]to[- ]house|door[- ]to[- ]door|active (?:case )?search|case search|"
+                                  r"active surveillance|contact tracing",
+    "ERA2_epi_analysis_risk_assessment": r"line[- ]?list|epi(?:demic|demiological)? curve|risk assessment|"
+                                         r"epidemiological analysis|attack rate|spot map|"
+                                         r"source (?:of (?:the )?(?:infection|outbreak) )?(?:was )?identified",
+    "ERA3_lab_confirmation": r"\bsamples?\b|\bswabs?\b|\btested\b|\bpositive\b|\bnegative\b|\bconfirmed\b|"
+                             r"\bisolated\b|\bculture\b|ELISA|RT-?PCR",
     "ERA4_case_mgmt_ipc": r"\btreated\b|\btreatment\b|\badmitted\b|hospitali[sz]|case management|\breferred\b|"
-                          r"\bIPC\b|infection prevention|health camp|medical camp",
+                          r"\bIPC\b|infection (?:prevention|control)|health camp|medical camp|isolation ward|"
+                          r"(?:home|kept in) isolation|isolated (?:at|in)\b",
     "ERA5_community_countermeasures": r"chlorin|halazone|bleaching|disinfect|fogging|larvicid|anti[- ]?larval|"
-                                      r"source reduction|spraying|\bIRS\b|vaccination (?:was|were|drive|campaign)|"
-                                      r"immuni[sz]ation (?:drive|campaign)|prophylaxis|quarantin|distributed|culling",
+                                      r"source reduction|spraying|\bIRS\b|vaccination (?:was|were|drive|campaign|done)|"
+                                      r"\bvaccinated\b|immuni[sz]ation (?:drive|campaign)|prophylaxis|quarantin|"
+                                      r"distributed|culling|\bclosed\b|disconnected|"
+                                      r"vector control (?:activities|measures) (?:were|was) (?:done|undertaken|carried|"
+                                      r"conducted|taken)",
     "ERA6_risk_comm_engagement": r"health education|awareness|\bIEC\b|counsel|sensiti[sz]|community engagement|"
-                                 r"risk communication",
-    "ERA7_coordination_mechanism": r"coordinat|meeting|\bjoint\b|inter-?sectoral|multi-?sectoral|one health|"
+                                 r"risk communication|community meetings?",
+    "ERA7_coordination_mechanism": r"coordinat|\bcommittee\b|\bjoint\b|inter-?sectoral|multi-?sectoral|one health|"
                                    r"task force|control room|veterinary|animal husbandry",
 }
 _COMPILED = {k: re.compile(v, re.I) for k, v in RULES.items()}

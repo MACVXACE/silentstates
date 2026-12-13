@@ -27,7 +27,7 @@ Rules applied: a claim below is either quoted/paraphrased from the linked primar
 | 13 | 2026-12-13 | IHIP reporting completeness S P L forms percentage NCDC 2025-26 (extended) | NCDC IDSP page; surveillance-analysis.github.io | Verified the 78.31/82.01/83.40 % figures; found an IHIP completeness dashboard. |
 | 14 | 2026-12-13 | 7-1-7 Alliance assessment tool download Word | 717alliance.org resource library | Tool exists; licence still unverified (see §4). |
 | 15 | 2026-12-13 | Telangana Nipah virus cases deaths December 2026 (extended) | Siasat 9 Dec; BEACON; ANI | Counts conflict across sources (§4). |
-| 16 | 2026-12-13 | Mardan Khyber Pakhtunkhwa 7-1-7 evaluation median detection | none on target | README item 12 stays **[VERIFY]**. |
+| 16 | 2026-12-13 | Mardan Khyber Pakhtunkhwa 7-1-7 evaluation median detection | none on target | Superseded the same day: PreventionWeb 105326 found (see §5). |
 | — | 2026-12-13 | `git clone https://github.com/aflip/IDSP` (direct inspection) | 4 commits, 2021-03-09 | Direct code precedent for IDSP PDF extraction. |
 | — | 2026-12-13 | arXiv 2501.18602 (direct fetch) | EpiClim abstract | Weekly district counts, not outbreak rows. |
 | — | 2026-12-13 | PMC11806968 (direct fetch) | Cureus 2025 | Two-disease IDSP analysis; method not described. |
@@ -49,7 +49,7 @@ Rules applied: a claim below is either quoted/paraphrased from the linked primar
 | **Reducto** | [docs.reducto.ai](https://docs.reducto.ai/quickstart.md) | Hosted API: parse/extract/split; tables as HTML/MD/JSON/CSV; per-block bounding boxes. | Adjacent general-purpose tool. We did not benchmark it; no comparative claim allowed. |
 | **Extend** | [docs.extend.ai](https://docs.extend.ai/overview.md) | Hosted document-processing platform (parse, extract to JSON, classify, split). Citations/confidence not stated on the page. | Adjacent; same as above. |
 | **Biobot Analytics** | [biobot.io/about](https://biobot.io/about/) | Wastewater epidemiology. | Different signal entirely; adjacent only. |
-| **NCDC / IDSP completeness** | [NCDC IDSP page](https://ncdc.mohfw.gov.in/includes/About/CentresAndDivision/IDSP.php) | IHIP reporting-unit completeness 1 Apr 2025–31 Mar 2026: **S 78.31 %, P 82.01 %, L 83.40 %**; also 1 Apr–31 Aug 2026: S 81.97 %, P 76.50 %, L 76.85 %. Weekly outbreak reporting incl. NIL is mandated. | Confirms CLAUDE.md's figures. The page does **not** mention sharing with the PMO → README sentence is **[VERIFY]**. |
+| **NCDC / IDSP completeness** | [NCDC IDSP page](https://ncdc.mohfw.gov.in/includes/About/CentresAndDivision/IDSP.php) | IHIP reporting-unit completeness 1 Apr 2025–31 Mar 2026: **S 78.31 %, P 82.01 %, L 83.40 %**; also 1 Apr–31 Aug 2026: S 81.97 %, P 76.50 %, L 76.85 %. Weekly outbreak reporting incl. NIL is mandated. | Confirms CLAUDE.md's figures. The page does **not** mention sharing with the PMO → README sentence deleted (13 Dec sweep). |
 | **S·P·L Reporting Monitor** | [surveillance-analysis.github.io](https://surveillance-analysis.github.io/) | District IHIP S/P/L completeness dashboard from user-uploaded IHIP exports; operator not named. | New, not in README's list. Measures facility reporting, not bulletin listing. Should be added to README §02. |
 | **WHO DON593** | [WHO DON593](https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON593), 30 Jan 2026 (rev. 31 Jan) | Two confirmed NiV cases, Barasat, North 24 Parganas; onset "late December 2025"; NIV Pune confirmation 13 Jan; IHR notification to WHO 26 Jan. | K5 anchor (`ground_truth/k5_external.csv`). The bulletin's "date of start" (13 Jan) equals the lab-confirmation date, not onset. |
 
@@ -70,9 +70,25 @@ Must not claim:
 1. Telangana Nipah counts conflict: Siasat (9 Dec 2026, 10:35 IST, updated 17:24) reports a toll of 7 including unconfirmed deaths, its own meta description says 6; BEACON's headline says six cases including five deaths (page body did not load). README_TOP's "6 confirmed cases including 5 deaths" must be re-checked against a Telangana government source on submit day.
 2. Licence of the 7-1-7 Assessment Tool .docx (still gitignored).
 3. Epi Archive's country list and current status.
-4. Mardan (KP, Pakistan) 7-1-7 evaluation: no source found.
+4. Mardan (KP, Pakistan) 7-1-7 evaluation: found later on 13 Dec (§5).
 5. EpiClim affiliation; Frieden et al. author list for the 2021 Lancet paper.
 
 | checked_by (human) | date |
 |---|---|
 | | |
+
+## 5. Submit-day sweep (13 Dec 2026; sources opened by Varun)
+
+| README item | Source | Decision |
+|---|---|---|
+| PMO sentence | not on the NCDC page | deleted |
+| Week 41 snapshot | `data/manifest.csv` (URL + sha256) | manifest cited instead of an archive snapshot |
+| 5 IJCM 2024 | [doi:10.4103/ijcm.ijcm_abstract369](https://doi.org/10.4103/ijcm.ijcm_abstract369) (conference abstract IJCM_369A) | kept, link added |
+| 6 EpiClim | arXiv 2501.18602 | kept; no affiliation claimed |
+| 9 IHME GHDx | [record 565979](https://ghdx.healthdata.org/print/565979) | kept, link added; tables not stated |
+| 10 IBM | arXiv 2110.02311 | kept |
+| 13 Mardan | [PreventionWeb 105326](https://www.preventionweb.net/quick/105326) | kept |
+| old 14 Frontiers 2026 | not found | deleted |
+| new 14 IJPH 2024 (Agiwal et al.) | [doi:10.4103/ijph.ijph_488_23](https://doi.org/10.4103/ijph.ijph_488_23) | added: 4,208 outbreaks 2018–22 from "national weekly surveillance data"; source not named in abstract |
+| hook line | Lancet RH SEA 2025 covers zoonotic outbreaks | "all-disease" corrected to "zoonotic" |
+

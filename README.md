@@ -4,7 +4,7 @@
 > **After the headlines.**
 > Nipah made headlines in West Bengal in January 2026 ([WHO DON593](https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON593)) and in Telangana this week; reported counts still differ between sources `[RE-CHECK ON SUBMIT DAY: cite a Telangana government source with its date]`.
 > When the headlines leave, India's only public national record of each outbreak is a weekly PDF bulletin, and researchers still rebuild it by hand: a *BMJ Public Health* study published in August 2026 extracted 774 dengue outbreaks from those PDFs by manual review in May 2026 ([PMC13479492](https://pmc.ncbi.nlm.nih.gov/articles/PMC13479492/)).
-> The only all-disease national analysis we found (*Lancet Reg Health SE Asia*, 2025, [PMC12148586](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12148586/)) could not compute reporting delays, and we found no public tool that shows, week by week, which States/UTs appear in the bulletin at all.
+> The national analysis of zoonotic outbreaks from these bulletins (*Lancet Reg Health SE Asia*, 2025, [PMC12148586](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12148586/)) could not compute reporting delays, and we found no public tool that shows, week by week, which States/UTs appear in the bulletin at all.
 
 SilentStates turns every 2024–26 IDSP weekly outbreak bulletin into page-linked rows, a 36-jurisdiction filing matrix, and 780 pre-filled 7-1-7 Assessment Tool drafts for human review. Every claim below is sourced in [`PRIOR_ART_AUDIT.md`](PRIOR_ART_AUDIT.md); every number comes from `outputs/numbers.json` (`make check-numbers`).
 
@@ -32,7 +32,7 @@ python explorer/serve.py   # local app on http://127.0.0.1:8717: records with so
 
 ## 01 — Why does this matter?
 - The 7-1-7 target (detect within 7 days of emergence, notify public-health authorities within 1 day, complete early response within 7 days) was proposed in *The Lancet* in July 2021 (Resolve to Save Lives) and is promoted by the 7-1-7 Alliance. Using it starts with a retrospective review of recent events, and that needs dated event records.
-- India's public national outbreak record is a weekly PDF that NCDC compiles from every State/UT. NCDC states that weekly reporting, including NIL reports, is mandated ([NCDC IDSP page](https://ncdc.mohfw.gov.in/includes/About/CentresAndDivision/IDSP.php)). `[VERIFY: IDSP statement that the weekly report is shared with the Prime Minister's Office — not on the NCDC page checked]`. The newest bulletin in our corpus is 2026 Week 41 `[SNAPSHOT URL]`.
+- India's public national outbreak record is a weekly PDF that NCDC compiles from every State/UT. NCDC states that weekly reporting, including NIL reports, is mandated ([NCDC IDSP page](https://ncdc.mohfw.gov.in/includes/About/CentresAndDivision/IDSP.php)). The newest bulletin in our corpus is 2026 Week 41 (file, URL and sha256 in `data/manifest.csv`).
 - **Who could use this:** epidemiologists preparing 7-1-7 after-action reviews; researchers who now copy rows by hand; journalists and auditors checking which jurisdictions appear in the national public record. (We have not interviewed users; this is intended use, not demonstrated demand.)
 - **What we do *not* claim:** that this speeds up detection, or anything about a State/UT's reporting to IHIP. India has run IHIP since April 2021 and it is not public; we measure only the public bulletin.
 
@@ -41,16 +41,16 @@ python explorer/serve.py   # local app on http://127.0.0.1:8717: records with so
 2. **Lancet Reg Health SE Asia 2025** (zoonotic outbreaks, 2018–23, 6,948 outbreaks): PDFs converted to Excel; could not compute reporting delays; recommended standardising the NIL indicator.
 3. **BMJ Public Health, Aug 2026** (PMC13479492; dengue, 2021–25, 774 outbreaks): manual review of the IDSP PDFs in May 2026; one disease; no code-availability statement found, and its data-availability statement points both to a public repository and to request-only access.
 4. ***Cureus* 2025** (PMC11806968; dengue + chikungunya, 2014–23, IDSP weekly outbreak reports): two diseases, spatial analysis; extraction method not described.
-5. **Indian J Community Med 2024** (malaria/dengue outbreaks during COVID, IDSP weekly reports; the abstract gives both 2020–23 and 2021–23) `[VERIFY: not re-checked in this audit]`.
-6. **EpiClim** (arXiv 2501.18602): weekly district-wise epidemic dataset from IDSP, 2009–2022 (arXiv v2), linked to climate; no outbreak dates or filing counts stated `[VERIFY: IISER Bhopal affiliation]`.
+5. **Indian J Community Med 2024** (conference abstract IJCM_369A, [doi:10.4103/ijcm.ijcm_abstract369](https://doi.org/10.4103/ijcm.ijcm_abstract369); malaria/dengue outbreaks during COVID from IDSP weekly reports, entered in MS Excel; the abstract gives both 2020–23 and 2021–23).
+6. **EpiClim** (arXiv 2501.18602): weekly district-wise epidemic dataset from IDSP, 2009–2022 (arXiv v2), linked to climate; no outbreak dates or filing counts stated.
 7. **`aflip/IDSP`** (GitHub): a 2021 extraction notebook (camelot, 4 commits, all on 2021-03-09). This is automated IDSP extraction; it reports no provenance or evaluation.
 8. **Epi Archive** (Los Alamos National Laboratory): automated scraping and PDF table parsing of notifiable-disease data from 20 nations, with provenance; whether India is covered is unknown.
-9. **IHME GHDx:** catalogues IDSP bulletins; no extraction `[VERIFY: not re-checked in this audit]`.
-10. **IBM COVID-19 India Dataset** ([arXiv 2110.02311](https://arxiv.org/abs/2110.02311); IBM Research and Arizona State University; Machine Learning in Public Health workshop, NeurIPS 2021): parsed state COVID bulletins; method precedent, not this source `[VERIFY: agent-checked on 2026-12-13; a person must open it]`.
+9. **IHME GHDx:** [catalogue record](https://ghdx.healthdata.org/print/565979) for the IDSP weekly outbreak reports (publisher MoHFW); the record does not say it holds extracted tables.
+10. **IBM COVID-19 India Dataset** ([arXiv 2110.02311](https://arxiv.org/abs/2110.02311); IBM Research and Arizona State University; Machine Learning in Public Health workshop, NeurIPS 2021): parsed state COVID bulletins; method precedent, not this source.
 11. **7-1-7 Alliance Assessment Tool (v.2, 12/2024):** the official Word form we pre-fill.
 12. **Lancet Global Health 2023 (PMC10156425):** 7-1-7 retrospective over 41 events in Brazil, Ethiopia, Liberia, Nigeria and Uganda (27% met all three targets); India not included.
-13. **Mardan, KP, Pakistan 7-1-7 operational evaluation** ([PreventionWeb listing](https://www.preventionweb.net/quick/105326): "Timeliness of outbreak detection and response: an operational evaluation of the 7-1-7 framework in district Mardan"): a manual district review; our transfer target `[VERIFY: found by an agent search on 2026-12-13; a person must open it]`.
-14. **Frontiers in Public Health 2026 (IIT Bombay):** qualitative study of dengue surveillance information flow in western India `[VERIFY: not re-checked in this audit]`.
+13. **Mardan, KP, Pakistan 7-1-7 operational evaluation** ([PreventionWeb listing](https://www.preventionweb.net/quick/105326): "Timeliness of outbreak detection and response: an operational evaluation of the 7-1-7 framework in district Mardan"): a manual district review; our transfer target.
+14. **Indian J Public Health 2024** ([doi:10.4103/ijph.ijph_488_23](https://doi.org/10.4103/ijph.ijph_488_23)): 4,208 outbreaks, 2018–22, from "national weekly surveillance data", before vs during COVID; the abstract does not name the source or report delays.
 15. **S·P·L Reporting Monitor** (surveillance-analysis.github.io): district IHIP S/P/L reporting-completeness dashboard from IHIP exports; measures facility reporting, not the bulletin.
 
 Adjacent, not comparable: Reducto and Extend (general document-parsing APIs; we did not benchmark them), PopHIVE (US public-health dashboards), Biobot Analytics (wastewater surveillance).

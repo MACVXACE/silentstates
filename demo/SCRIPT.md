@@ -22,7 +22,7 @@
 | 0:52 | (same card) | "Automating this is our next study. We pre-register it before reading its test bulletins, and its output stays off screen until it passes a bar fixed in advance." (Say "pre-registered today" only if the protocol commit exists.) |
 | 1:10 | app, 7-1-7 review for the Nipah row | "From any row we draft the official 7-1-7 review. Detection and notification stay blank, because the bulletin can't separate them. Each early-response action is backed by quoted text from the notes." |
 | 1:25 | terminal: `make verify-offline` | "From a fresh clone, with the network blocked, this checks the schema, runs our tests, replays the model calls from cache, re-scores, and re-renders the README from numbers.json." |
-| 1:38 | `eval/REPRODUCE.md` | "On a second machine, re-parsing the 145 source PDFs reproduced every committed output byte for byte, and 32 golden-page tests pass on the real bulletins." |
+| 1:38 | `eval/REPRODUCE.md` | "On a second machine, re-parsing the 145 source PDFs reproduced every committed output byte for byte, and every golden-page test passes on the real bulletins." |
 | 1:48 | `eval/RESULTS.md` K1 | "Extraction accuracy on 15 held-out rows against two pdfplumber baselines: *pending: scored once at `v1.0-freeze` from held-out human labels*." |
 | 1:58 | app, Quality → interval outliers → Kurnool | "A real error we keep: a 203-day start-to-report gap. It's flagged, linked to its page, and kept out of every headline number." |
 | 2:08 | README §02 | "Who else works on this: NCDC itself, the Lancet South-East Asia and BMJ Public Health teams, who still extract these PDFs by hand, EpiClim, a 2021 open notebook, Los Alamos's Epi Archive, and the 7-1-7 Alliance, whose form we fill." |

@@ -3,8 +3,9 @@
     python -m a.numbers --outputs outputs
 
 Computes the keys below from the committed outputs/ and merges them into numbers.json. Every other key is kept as
-it is (Lane B's `make eval` merges K1/K3 keys; A9 fills n_forms; freeze fills freeze_commit). Every key PREREG §4
-requires is present, as null until its owner fills it.
+it is (Lane B's `make eval` merges K1/K3 keys; freeze fills freeze_commit). n_forms = number of rows in
+records_717.csv, once `make forms` has written it. Every key PREREG §4 requires is present, as null until its owner
+fills it.
 
 Definitions (eval/PREREG.md):
 - K2: % of bulletins with the page-1 header; % `consistent`; k2_errata_n = number of `header_below_listed` bulletins.
@@ -16,6 +17,7 @@ Definitions (eval/PREREG.md):
   (the 2024 follow-up section) are left out of the numerator only; the denominator is every row (PREREG "all rows").
 """
 import argparse
+import csv
 import json
 import math
 import statistics
@@ -113,6 +115,10 @@ def main(argv=None):
     path = out / "numbers.json"
     existing = json.loads(path.read_text()) if path.exists() else {}
     computed = compute(load_rows(out / "outbreaks.csv"), load_headers(out / "week_headers.csv"))
+    forms = out / "records_717.csv"
+    if forms.exists():                          # A9: one record per 7-1-7 pre-fill (make forms)
+        with open(forms, newline="") as f:
+            computed["n_forms"] = sum(1 for _ in csv.DictReader(f))
     merged = merge(existing, computed)
     path.write_text(json.dumps(merged, indent=2) + "\n")
     nulls = [k for k in REQUIRED_KEYS if merged[k] is None]

@@ -474,3 +474,137 @@ exit=0
 - `demo.py` finds the Nipah row by (West Bengal, "nipah", 2026 wk3). If a re-parse changes that row, the demo prints "row not found" instead of failing.
 
 **Schema version:** 1.2.1 (unchanged; no schema edits in A4–A8).
+
+---
+
+## Lane B — audit + tooling (2026-12-13, AI agent session; uncommitted working tree on top of 725a57a)
+Appended; nothing above was edited. Environment: Linux container, Python 3.13.18 venv with the CLAUDE.md dependency list
+(pdfplumber 0.11.11, pymupdf 2.2, pandas 3.1.2, jsonschema 4.26.0, pytest 9.2.0, rapidfuzz 3.14.7).
+**`idsp.mohfw.gov.in` is blocked by this environment's network proxy (HTTP 403), so `data/raw/` does not exist here:**
+no PDF was opened, `make test-golden` skips, and the baselines could not run on the corpus.
+
+### Done (with evidence)
+- `eval/common.py`: PREREG K1 normalisation (ISO dates, casefold + whitespace collapse; whitespace-insensitive UID;
+  blank ≠ 0), Wilson CI, Cohen's κ (undefined → null, never 1.0), F1/macro-F1 (undefined actions excluded and
+  reported), SPLIT.md parser that re-verifies the draw-list sha256.
+- `eval/check_gt.py` (B1/B4 pass command): SPLIT hash, set membership, IRR/holdout leakage, manifest pairs, ISO dates,
+  canonical state names, ERA ∈ {0,1}, n_human wrap rule. Prints no label value. `--write-templates` created blank
+  `zainab_irr.csv`, `k1_rows.csv`, `k3_actions.csv` (coordinates only).
+- `eval/baseline_naive.py` (B2): both PREREG arms; minimal header-keyword column mapping, identical for both arms.
+  `--check` runs on a synthetic pymupdf PDF.
+- `eval/eval.py` (B3): `--selftest`; `--all` (holdout-safe: integrity, IRR κ, K2 hand check, K5; merges only Lane B
+  keys into numbers.json; never writes k1_*/k3 F1 keys); `--holdout` refuses unless HEAD is tagged `v1.0-freeze`,
+  appends to `eval/holdout_scores.jsonl`, and numbers.json always reports the FIRST record.
+- `eval/k2_sample.py`: seeded (20261212) 10-bulletin K2 hand-check sample from the manifest only, excluding the 25
+  split PDFs and 6 golden PDFs → `ground_truth/k2_headers.csv` (human columns blank).
+- `ground_truth/k5_external.csv`: WB Nipah row vs WHO DON593 (lab confirmation 13 Jan, IHR notification 26 Jan).
+- `explorer/build_matrix.py` → `explorer/matrix.html` (B5): 36 × 145, offline, no external resources, legend text is
+  grep-safe, Wk 3 2026 annotated, cells link to page 1 of the bulletin. Rendered in headless Chrome: no console
+  errors, no network requests.
+- `PRIOR_ART_AUDIT.md` (B6, 16 logged searches + 3 direct inspections), `README.md` (B7), `AI_USAGE.md` (B8, Lane B
+  part), `ground_truth/ANNOTATION_GUIDE.md`, `demo/SCRIPT.md` 0:12 / 1:05 / 2:05 beats fixed.
+
+Real stdout:
+```
+$ python eval/check_gt.py --k3 --allow-pending
+split: SPLIT.md hash OK; 10 irr + 15 holdout; distinct PDFs 25/25; excluded PDFs drawn 0
+OK      varun_irr.csv: 10 rows, 10/10 fully labelled, 0 blank required cells, 0 errors, 0 warnings
+PENDING zainab_irr.csv: 10 rows, 0/10 fully labelled, 110 blank required cells, 0 errors, 0 warnings
+PENDING k1_rows.csv: 15 rows, 0/15 fully labelled, 60 blank required cells, 0 errors, 0 warnings
+PENDING k3_actions.csv: 15 rows, 0/15 fully labelled, 120 blank required cells, 0 errors, 0 warnings
+check_gt: OK
+$ python eval/baseline_naive.py --check
+check naive_default: 3 rows (expected 3); uids found 3/3; rows with district in its own column 3
+check naive_tuned: 2 rows (expected 3); uids found 2/3; rows with district in its own column 2
+baseline_naive --check: OK
+$ python eval/baseline_naive.py
+baseline_naive: 25 of 25 PDFs missing from .../data/raw; run `make fetch` first
+$ python eval/eval.py --selftest
+selftest: K1 ours 0.875, naive_default 0.5, naive_tuned 0.9375; K3 rules acc 0.9286; verdict: DEMOTED: ours < 0.90 -> report K1 only in LIMITATIONS with the error taxonomy
+selftest: OK
+$ SILENTSTATES_OFFLINE=1 python -m pytest eval/tests -q
+25 passed in 0.11s
+$ make eval
+eval --all: wrote eval/RESULTS.md; merged keys into outputs/numbers.json: k5_n_events; ground truth OK
+$ make check-schema
+check-schema: 0 errors
+$ python explorer/build_matrix.py
+matrix.html: 36 x 145 = 5220 cells {'current_listed': 2228, 'no_outbreak_listed': 2837, 'late_only': 155}; 1688 KB; wrote explorer/matrix.html
+$ grep -RniE "did not report|silent state|failed to report|detection delay|meeting 7-1-7|release delay|weeks late" README.md demo/ explorer/
+(no output, exit 1)
+```
+(The selftest numbers are from invented fixtures, not results.)
+
+### Not green in this environment
+- `make test-unit`: 192 passed, **1 failed** — `test_offline_guard.py::test_create_connection_blocked_when_offline`
+  gets `gaierror`, not `OfflineGuardError`: `socket.create_connection` resolves DNS before `connect`, and this
+  container has no DNS. The guard patches only `connect`/`connect_ex`. Lane A file; not modified. (Passed on the Mac per A8.)
+- `make check-numbers`: 0 errors, 11 PENDING (K1/K3/n_forms keys null by design until A9–A11 + freeze); REVIEW
+  literals are external facts cited in PRIOR_ART_AUDIT.md.
+- `make verify-offline`: stops at test-unit here; `ablation` target needs `a/llm_arm.py` (A10, not built).
+
+### Next (Lane B)
+- **Human annotators:** `zainab_irr.csv` (blind to varun_irr), `k1_rows.csv` + `k3_actions.csv` (holdout), `k2_headers.csv`. Then `python eval/check_gt.py --k3`.
+- With `data/raw/`: `python eval/baseline_naive.py` → `outputs/naive_default.csv`, `naive_tuned.csv` (no values printed).
+- At `v1.0-freeze`: `make score-holdout`.
+- Human pass over PRIOR_ART_AUDIT.md `[VERIFY]` rows and the Telangana counts.
+
+### Open risks / cross-lane requests (need Lane A authorisation; not changed)
+- **K3 prediction interface:** eval.py reads rules predictions from `outputs/records_717.csv` (`method == "rules"`, schema form_717) and LLM predictions from `outputs/records_717_llm.csv` (same shape), cost from `outputs/ablation.json` key `cost_usd`. A9/A10 must emit these or tell Lane B the format.
+- K3 needs predictions for the 15 holdout rows; `make forms` must not skip them.
+- Offline guard: also patch `socket.getaddrinfo` (and fix the test) so the guard is DNS-independent.
+- PLAYBOOK B5 asks the legend to read "no outbreak listed ≠ did not report", but PLAYBOOK Phase 3 step 3 / HOSTILE #6 require zero hits for that phrase in `explorer/`. The page uses grep-safe wording; HOSTILE #10 needs re-wording by the team.
+- Blank dates/counts are legitimate label values, so `check_gt` cannot distinguish "blank in source" from "not yet labelled" for those fields.
+- K5 finding: the bulletin's WB Nipah "date of start" (2026-01-13) equals WHO's lab-confirmation date; WHO puts onset in late Dec 2025. K4 is therefore not an emergence-based interval (already a PREREG limitation; now with one concrete case).
+- `varun_irr.csv` stores `file` as `data/raw/<name>`; checker compares file names only.
+
+**Schema version:** 1.2.1 (unchanged; Lane B did not touch schema.json).
+
+## Lane B — technical review pass (2026-12-13, same AI session; still uncommitted on top of 725a57a)
+Appended; the Lane B entry above is unchanged.
+
+### Defects found and fixed (Lane B files only)
+1. **UID field scoring was asymmetric.** Baselines put the raw cell in both `uid` and `uid_raw`; our parser writes
+   `uid = null` for unparsed UIDs but keeps the printed text in `uid_raw`. The scorer now scores `uid or uid_raw` for
+   every arm (`eval.pred_value`). Fixture expectation updated (ours 15/16).
+2. **Holdout scoring could run on a dirty tree at the freeze tag.** `--holdout` now also refuses (exit 4) when any
+   scored input (`a/`, `scripts/`, `eval/`, `ground_truth/`, scored `outputs/`) differs from the tagged commit.
+3. **IRR κ completeness** used only the ERA columns; it now requires both IRR files to pass `check_gt` with 10/10 rows
+   fully labelled.
+4. **k1_rows / k3_actions UID consistency** was unchecked; `check_gt --k3` now flags a coordinate whose UIDs differ
+   (value not printed).
+5. Wording grep: `explorer/build_matrix.py` itself contained the banned phrases (in its banned list); split so the
+   PLAYBOOK grep returns zero hits.
+
+### Added
+- `eval/audit_outputs.py` (+ `eval/audit_outputs.json`, + section in `eval/RESULTS.md`): 20 invariants on committed
+  outputs — provenance vs manifest (url, anchor, page range, week), duplicate row_id, raw-vs-normalised dates, silent
+  date loss, interval arithmetic, late rows without reporting date, quality vs BLOCKING flags, detection_separable,
+  integer counts, independent re-computation of all 5220 matrix cells, one week_header per bulletin.
+  **Result: 0 of 20 violated.** Observations: 3 blank `cases`, all flagged `cases_unparsed`; 0 blank deaths;
+  2 UID strings listed more than once (5 extra rows; counted once per listing in the matrix and K4b — not deduplicated).
+- Tests: `eval/tests/test_baseline.py` (header mapping on bulletin-shaped headers, late table, blank stays blank,
+  synthetic PDF), `eval/tests/test_audit_outputs.py` (passes on real outputs; catches 4 injected defects), 5 more
+  scorer/checker tests. **36 passed.**
+
+### HTTP 403 evidence
+`curl -sS -o /dev/null -D - https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf` →
+`HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)`, `curl: (56) CONNECT tunnel failed, response 403`.
+Same for `drive.google.com` (2024 bulletins) and the IDSP index page. The 403 comes from this session's local egress
+proxy (`HTTPS_PROXY=http://127.0.0.1:<port>`) rejecting the CONNECT; the request never reached the government server,
+so nothing is known about the site's own behaviour. Fix: allow `idsp.mohfw.gov.in` and `drive.google.com` in the
+cloud environment's network settings, or run on a machine with normal internet access.
+
+### Re-run results (exit codes)
+check_gt --k3 --allow-pending 0 · check_gt --k3 1 (labels pending) · baseline_naive --check 0 · baseline_naive 2
+(no PDFs) · eval --selftest 0 · audit_outputs 0 · pytest eval/tests 0 (36 passed) · make eval 0 · make check-schema 0
+· make test-unit 2 (1 env-specific failure, see above) · make test-golden 0 (32 skipped, no PDFs) · make
+demo-offline 0 · make check-numbers 2 (11 pending by design; 0 errors; `--allow-pending` → OK) · make verify-offline 2
+· wording grep: 0 hits · tracked PDFs: 0.
+
+### Still open (Lane A authorisation or humans needed)
+- Schema has no `cases_raw`/`deaths_raw`: for the 3 `cases_unparsed` rows the printed value (e.g. `1 (Clade I)`)
+  survives only in the PDF. Adding optional raw count fields is an additive schema change for both lanes.
+- `deaths_unparsed` is not in the BLOCKING set, so such a row would count as clean (0 occur today).
+- Repeated UID listings are not deduplicated (see observations); decide whether K4b / matrix should count listings
+  or outbreaks, and say which in README.

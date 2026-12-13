@@ -1,0 +1,36 @@
+{
+  "invariants": {
+    "prov_sha_not_in_manifest": 0,
+    "prov_url_mismatch": 0,
+    "prov_anchor_mismatch": 0,
+    "prov_page_out_of_range": 0,
+    "prov_week_mismatch": 0,
+    "date_start_normalised_without_raw": 0,
+    "date_reported_normalised_without_raw": 0,
+    "date_start_raw_dropped_silently": 0,
+    "date_reported_raw_dropped_silently": 0,
+    "interval_mismatch": 0,
+    "interval_without_both_dates": 0,
+    "late_row_with_reporting_date": 0,
+    "quality_inconsistent": 0,
+    "detection_separable_not_false": 0,
+    "cases_not_integer": 0,
+    "deaths_not_integer": 0,
+    "duplicate_row_id": 0,
+    "matrix_cell_mismatch": 0,
+    "matrix_rows_for_unknown_cell": 0,
+    "week_header_missing_or_duplicate": 0
+  },
+  "observations": {
+    "cases_blank": 3,
+    "deaths_blank": 0,
+    "cases_blank_flagged_cases_unparsed": 3,
+    "deaths_blank_flagged_deaths_unparsed": 0,
+    "clean_rows_with_deaths_unparsed": 0,
+    "duplicate_pdf_page_uidraw": 0,
+    "uid_strings_listed_more_than_once": 2,
+    "rows_beyond_first_listing_of_a_uid": 5,
+    "rows_total": 7006,
+    "matrix_cells": 5220
+  }
+}

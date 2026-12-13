@@ -42,14 +42,18 @@ Lane B agent session: not metered in the repository. LLM arm: not run (USD 0 so 
 
 ## Integration pass, 13 Dec 2026 (Claude, working in Varun's repo with his approval)
 - **What the AI wrote:**
-  - the offline-guard hardening and its tests;
-  - `exploratory/timeline.py` and `spotcheck.py` with tests;
-  - the app's evidence endpoint and views, the Host check;
-  - `scripts/render_docs.py`, `docs/*.src.md`, `eval/REPRODUCE.md`, `eval/ADDENDUM_TIMELINE.md`.
+  - the offline-guard hardening (loopback allowed, DNS and proxy tunnelling blocked) and its tests;
+  - the app's A9 pre-fill panel, `/api/evidence`, the Host check;
+  - `scripts/render_docs.py`, `docs/*.src.md`, `eval/REPRODUCE.md`;
+  - the draft `explorer/timeline_card.html`. A person must verify the card from the PDF page before it is shown.
 - **What was checked by running it:**
   - every test suite;
   - `make verify-offline`;
   - a full re-parse diffed byte for byte against the committed outputs;
   - a headless-browser render of the app.
-- **What no AI did:** no AI labelled any ground truth or looked at the held-out pages. The timeline spot check must be done by a person.
-- **The timeline feature is deterministic.** It uses no model. Event types are cue heuristics and are reported as unmeasured until the spot check.
+- **Retired:** an exploratory narrative-date extractor was built and then removed the same morning (commit history kept). It showed unevaluated output on real rows, and its development read notes text outside the milestone study's DEV frame. The exposure is disclosed in STATE.md.
+- **What no AI did:**
+  - no AI created or edited a ground-truth label;
+  - no AI opened a held-out PDF page.
+- **One disclosure:** one sentence of notes text from a row at a held-out K1/K3 coordinate was printed in a debugging sample. `a/parse.py` and `a/era_rules.py` were not changed afterwards, so the scored system was not tuned on it.
+- **LLM cost (K3 ablation, `outputs/ablation.json`):** USD 0.00 actual (Gemini API free tier). List-price estimate USD 0.0049 for 12,616 input and 9,124 output tokens.

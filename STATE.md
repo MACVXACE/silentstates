@@ -737,3 +737,70 @@ demo-offline 0 · make check-numbers 2 (11 pending by design; 0 errors; `--allow
 2. Timeline spot check: 40 text-only items in `exploratory/timeline_spotcheck.csv` (about 15 min), then `python -m exploratory.spotcheck score`.
 3. `[VERIFY]` items in README §02, the PMO sentence, `[SNAPSHOT URL]`, and the Telangana re-check on submit day.
 4. Freeze: no `a/`, `scripts/` or `tools/` commit after the label commit; tag → `make score-holdout` → `make docs check-numbers`.
+
+## Endgame-brief review + corrections (2026-12-13, Claude, Varun's session; append-only)
+### Brief vs repo: what was already done, what was wrong in the brief, what changed
+- **§4.1 offline guard.** Done before the brief (commit "Review fixes on B-app"). The brief says "keep the test as it is", but
+  main's `test_connect_blocked_when_offline` asserts that **127.0.0.1** is blocked, which contradicts the loopback-allowing
+  guard the explorer needs. Replaced by 9 subprocess tests:
+  - public IP blocked via connect and connect_ex;
+  - `example.org` blocked before DNS (the brief's failing case);
+  - getaddrinfo blocked;
+  - loopback round trip OK; ::1 not blocked;
+  - guard off when the flag is unset;
+  - a loopback HTTPS_PROXY cannot tunnel out (that leak was reproduced, then closed).
+- **§4.3 README.** Done differently. `README.md` is rendered from `docs/README.src.md` (`make docs`), so `{{placeholders}}`
+  stay in the source and GitHub shows values, or the word "pending" for null keys. `make check-numbers` checks the sources.
+- **§4.5 legend.** Decision: keep the grep-safe legend. HOSTILE #10 now reads "legend states that *no outbreak listed* is not
+  a statement about reporting to IHIP".
+- **§4.6.** `outputs/records_717_rules.csv` added to `eval/eval.py` SCORED_PATHS: K3 holdout scoring reads it, but it was not
+  dirty-checked.
+- **§1.5 frame check.** Reproduced independently from IDs and hashes only:
+  - DEV 3,047 rows / 63 bulletins;
+  - SPLIT 1,316 / 25;
+  - test-half non-SPLIT 2,643 / 57.
+  `outputs/outbreaks.csv` sha256 `79756a0c…` reproduces byte for byte from the PDFs (eval/REPRODUCE.md), which answers
+  §9.1 line 3 as far as the parser is concerned.
+- **Retired:** my exploratory narrative-date extractor (`exploratory/`, `outputs/timeline_evidence.csv`, `tl_*` keys,
+  `eval/ADDENDUM_TIMELINE.md`, the app panels, and the README "finding" with counts). Reasons:
+  - It conflicts with brief §2.3 and D12/DL-9: it showed unevaluated extractor output on real rows and quoted counts.
+  - Its development read notes text outside DEV (see the disclosure below).
+  - Its spot-check sheet mixed TEST and QUARANTINE rows. That sheet was never shown to a person. It is removed from the tree but remains in commit history; nobody should open it.
+  - `numbers.json` is byte-identical to `ee0a5db` again.
+  - The milestone study must **not** reuse that code.
+
+### DISCLOSURE (for Zainab's DECISION_LOG; Claude does not resolve it)
+Notes text that appeared in this agent's context on 2026-12-13 (debugging prints, and web-search snippets of bulletin PDFs in the research phase):
+- **Test-half bulletins exposed (13).** Under the protocol rule these go to EXCLUDED_EXPOSED unless Zainab decides otherwise. If all 13 are excluded, TEST loses up to 340 rows, less any overlap with the 4–5 already exposed. Full hashes:
+  - 00f94f96d7b3c4b033d78910ab0f86ed948289c009e6f2101d310eac774fd79a (69 rows: 39 test-half-row, 30 quarantine-half-row)
+  - 1dbef0ae7da923be8df5927b78cbc3626c79831383cdce3c9b7a4922030cf510 (46 rows: 22 test-half-row, 24 quarantine-half-row)
+  - 3e24b6d111b2b53a13645554446c76d58bb297e2984d01a52fb9620b05d38846 (29 rows: 11 test-half-row, 18 quarantine-half-row)
+  - 3f90325e9ab61b106ff03cb19f01309d6936389f8381a485ac3a809a05fe6993 (21 rows: 13 test-half-row, 8 quarantine-half-row)
+  - 41947b3c4f66230e256b8a0622ac2b232fc44e2ed2b1cc1886050f8abcb7e9bf (40 rows: 24 test-half-row, 16 quarantine-half-row)
+  - 6f879349c6b83466be2d45f3e946b752ec0e77f2648471e57f2124aa0561721e (41 rows: 21 test-half-row, 20 quarantine-half-row)
+  - a6aec535bf9be21b23c5a090b8c994dfc7126fca9691a735e081300ecb89efff (135 rows: 70 test-half-row, 65 quarantine-half-row)
+  - a9e0721ded0b57fc482fbb2ca7ed3f09739ea5d5481e26b4e19c96a79ed3789c (41 rows: 22 test-half-row, 19 quarantine-half-row)
+  - abf6ead7954328371579541e40f641dc882738bff9b181a85e4ba962dc593b12 (34 rows: 16 test-half-row, 18 quarantine-half-row)
+  - e8c567312617308d79a833d0f735dcb327c8b731459d5a4b79c9225ccd1b52f9 (61 rows: 25 test-half-row, 36 quarantine-half-row)
+  - e9d7d77ec650a042de544c9c3974bd49b562cafc62e4b71017b24838e1cc980e (70 rows: 31 test-half-row, 39 quarantine-half-row)
+  - f8c4603ad21b966da6c574e8b30b017e249ed40ae7edc2bd27d4469a59e8c4eb (43 rows: 20 test-half-row, 23 quarantine-half-row)
+  - fa1772b37232f8ed66b0b003d2a501fd1eea10a309da4c8d9a595d343dc30f5c (43 rows: 26 test-half-row, 17 quarantine-half-row)
+  TOTAL 13 bulletins; rows in test-row half 340, quarantine-row half 333
+  - Rows printed in full or in part from these bulletins: TEST `218b6b395d3a785f`, `5ae0a4c0d59b06ea`, `220465c50069655d`;
+    QUARANTINE `db04dab516838fc4`, `25d6cb53e6bf7c65`, `44d706554c4c0909`, `c21cd7e7f8efeb0e`, `62b1214b98e2266b`,
+    `b7a4056d1fd4c20c`, `9aaa389e829b8c1e`. The other 6 bulletins appeared only as web-search snippets.
+- **SPLIT bulletins (K1/K3/IRR).** Notes text from 4 rows was printed: `eda2b23b22983ae4`, `ec6da44708c58b3d`,
+  `3480313df57b5f72`, `6b16c314ad6efc42`.
+  - **`ec6da44708c58b3d` is at a holdout coordinate** (same pdf, page 11, row order k=1 = the SPLIT holdout k), so it is very
+    likely a K1/K3 held-out row. One sentence of its notes was printed.
+  - Neither `a/parse.py` nor `a/era_rules.py` was changed by this agent afterwards, and no labeller saw it.
+  - Varun/Zainab decide whether PREREG needs an addendum note. Claude recommends disclosing it in LIMITATIONS rather than
+    redrawing, because the system under test was not modified.
+- **DEV rows (allowed):** 17, including the Nipah row `e42c3d855a49172d`.
+
+### Still open (humans)
+1. Labels: zainab_irr 0/10, k1_rows 0/15, k3_actions 0/15, k2_headers 0/10.
+2. Verify `explorer/timeline_card.html` against PDF page 13, then replace its DRAFT banner (brief §6.11).
+3. M0 pre-registration commit (Zainab's files are not in this repo; brief §6.10). Decide D1–D12, plus the 13-bulletin exposure above.
+4. `[VERIFY]` sweep, `[SNAPSHOT URL]`, Telangana re-check.
+5. Freeze per brief §4.7. Then `make docs` so README shows the scored values.

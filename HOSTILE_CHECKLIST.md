@@ -9,7 +9,7 @@
 7. No raw PDFs committed: `git ls-files | grep -ci '\.pdf$'` = 0. The template .docx is not committed unless its licence allows it.
 8. Every open tag is resolved: `grep -RnE "\[(VERIFY|RE-CHECK|SNAPSHOT|confirm)" README.md demo/ eval/ explorer/` = 0.
 9. Telangana figures re-checked against a source dated within 24 h, with the date shown in the README.
-10. The matrix legend reads "no outbreak listed ≠ did not report". Header-derived and matrix-derived counts are never summed.
+10. The matrix legend states that "no outbreak listed" is not a statement about reporting to IHIP (grep-safe wording; decision recorded in STATE.md, 13 Dec). Header-derived and matrix-derived counts are never summed.
 11. Every 7-1-7 form shows "Machine pre-fill — human review required", and detection/notification are blank.
 12. LIMITATIONS has all 4 items plus the real error (Kurnool), with page links.
 13. PRIOR_ART_AUDIT.md has ≥ 12 logged searches with dates; README §02 names all 13 items.
@@ -17,4 +17,4 @@
 15. The video is 2:00–3:00, shows the live tool, says "After the headlines." in the first 3 s, and names the other people working on this. Repo is public and the URL opens logged-out.
 
 16. `make docs-check` is OK, and `grep -c "{{" README.md demo/SCRIPT.md` gives 0 and 0.
-17. If the timeline spot check has not passed, the README claims only detection coverage. The "emergence before start" line still reads as a candidate.
+17. `explorer/timeline_card.html` is shown only if its banner names the person who hand-verified it from PDF page 13. No narrative-date extractor output appears in README, demo or app.

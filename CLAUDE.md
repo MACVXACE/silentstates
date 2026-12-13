@@ -34,6 +34,5 @@ Parses India's public IDSP weekly outbreak PDFs (2024–26) into page-linked row
 - IHIP completeness (78.31% S / 82.01% P / 83.40% L) is published by NCDC; never claim no completeness data exists.
 
 ## Added 13 Dec
-- `exploratory/` (dated evidence from notes) and `docs/*.src.md` are shared integration paths, not scored inputs.
-- Edit `docs/README.src.md` and `docs/SCRIPT.src.md`, never `README.md` or `demo/SCRIPT.md` directly. Then run `make docs`.
-- `exploratory/timeline_spotcheck.csv` is filled by a person only. No agent writes `date_correct` or `type_correct`.
+- `docs/*.src.md` are the sources of `README.md` and `demo/SCRIPT.md`. Edit the sources, never the rendered files, then run `make docs`.
+- Narrative-date work belongs to the pre-registered milestone study (`eval/milestones/`, Lane B, SILENTSTATES_ENDGAME_BRIEF §6). Only DEV-frame text may be read before its rules freeze. Never print notes text from another frame.

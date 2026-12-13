@@ -1,11 +1,8 @@
-// SilentStates motion layer. No libraries: CSS 3D transforms driven by one requestAnimationFrame loop.
-// 1) Hero story: 72 cards showing the 40 real development-split bulletin pages orbit the headline on a tilted ring.
-//    Pages stand radially (face along the radius), so pages at the sides face you and pages at the front and back
-//    turn edge-on. On scroll the ring gathers into a cluster, the pages fall into a glass lens tinted with the
-//    matrix colours, and the lens settles to the left of the statement.
-// 2) Depth and pointer-driven tilt with a moving highlight on page plates and evidence pages.
-// 3) Scroll-driven reveals, a scroll progress line and the active-section marker in the nav.
-// Fallbacks: reduced motion, narrow or short screens and slow devices get a still ring and the lens in normal flow.
+// SilentStates 60fps motion engine:
+// 1) Damped scroll-driven 3D orbit (36 unique real bulletin pages) -> cluster -> glass lens -> thesis.
+//    Skips card loop completely once cards collapse into the lens or scroll offscreen.
+// 2) Smooth pointer tilt without CSS transition fighting.
+// 3) GPU-only reveals, top progress hairline, active nav highlight, and 7-slide Presentation Rail.
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -23,68 +20,21 @@ root.classList.toggle("low-power", !!lowPower);
 const story = (() => {
   const el = $("#story"), pin = $("#story-pin"), scene = $("#scene"), ring = $("#ring");
   const cards = $$(".card3d", ring), shades = cards.map((c) => $(".shade", c)), n = cards.length;
-  const S = { live: false, update: () => {}, mode: "static", matrixInStory: false };
+  const S = { live: false, update: () => {}, mode: "static", matrixInStory: false, lensAlpha: 0 };
   window.__ssStory = S;
-  let geo = null, spin = 0, last = performance.now(), raf = 0, px = 0, py = 0, tx = 0, ty = 0, p = 0;
-  let slowFrames = 0, frames = 0, onScreen = true;
+  let geo = null, spin = 0, last = performance.now(), raf = 0;
+  let px = 0, py = 0, tx = 0, ty = 0, p = 0, pTarget = 0;
+  let onScreen = true, ringVisible = true;
   const auto = () => onScreen && !reduce() && !root.classList.contains("low-power");
-  const TILT = 27;
+  const TILT = 25;
 
   function measure() {
     const W = scene.clientWidth, H = scene.clientHeight, t = TILT * Math.PI / 180;
     let cw, R;
-    if (S.live) { cw = Math.max(62, Math.min(96, W * 0.056)); R = Math.min(W * 0.4, (H * 0.31) / Math.sin(t)); }
-    else { cw = Math.max(34, Math.min(70, W * 0.085)); R = Math.min(W * 0.44, (H * 0.36) / Math.sin(t), 560); }
+    if (S.live) { cw = Math.max(70, Math.min(108, W * 0.068)); R = Math.min(W * 0.41, (H * 0.32) / Math.sin(t)); }
+    else { cw = Math.max(40, Math.min(76, W * 0.095)); R = Math.min(W * 0.44, (H * 0.36) / Math.sin(t), 520); }
     ring.style.setProperty("--cw", cw + "px");
-    geo = { W, H, cw, ch: cw * 980 / 1268, R, rc: S.live ? Math.min(190, H * 0.24) : Math.min(110, H * 0.3) };
-  }
-
-  function frame(now) {
-    raf = 0;
-    const dt = Math.min(64, now - last); last = now;
-    if (S.live && document.visibilityState === "visible") { frames++; if (dt > 34) slowFrames++; if (frames === 90 && slowFrames > 45) root.classList.add("low-power"); }
-    if (S.live) p = progress();
-    if (auto()) spin += dt * 0.00009;
-    tx += (px - tx) * 0.06; ty += (py - ty) * 0.06;
-    render();
-    if (S.live || auto()) raf = requestAnimationFrame(frame);
-  }
-  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-
-  const GA = Math.PI * (3 - Math.sqrt(5));
-  function render() {
-    if (!geo) return;
-    const { cw, ch, R, rc } = geo;
-    const g = S.live ? ss(p, 0.08, 0.34) : 0;      // ring -> cluster
-    const k = S.live ? ss(p, 0.34, 0.5) : 0;       // cluster -> into the lens
-    const tilt = lerp(-TILT + ty * 4, -6, g), yaw = tx * 6 * (1 - g);
-    ring.style.transform = `rotateX(${tilt.toFixed(2)}deg) rotateY(${yaw.toFixed(2)}deg)`;
-    const cs = spin * 1.8;
-    for (let i = 0; i < n; i++) {
-      let a = (i / n) * Math.PI * 2 + spin + (S.live ? p * 1.4 : 0);
-      a = Math.atan2(Math.sin(a), Math.cos(a));
-      const rx = R * Math.sin(a), rz = R * Math.cos(a);
-      let rr = a * 180 / Math.PI - 90; if (Math.cos(rr * Math.PI / 180) < 0) rr += 180;
-      const yv = 1 - 2 * (i + 0.5) / n, rad = Math.sqrt(1 - yv * yv), ph = i * GA + cs;
-      const cx = rc * rad * Math.cos(ph), cy = rc * yv * 0.92, cz = rc * rad * Math.sin(ph);
-      const jit = ((i * 37) % 9) - 4;
-      const pull = 1 - k * 0.92;
-      const x = lerp(rx, cx, g) * pull, y = lerp(0, cy, g) * pull, z = lerp(rz, cz, g) * pull;
-      const rot = lerp(rr, jit * 3, g);
-      const sc = lerp(1, 0.9, g) * lerp(1, 0.25, k);
-      cards[i].style.transform = `translate3d(${(x - cw / 2).toFixed(1)}px, ${(y - ch / 2).toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rot.toFixed(2)}deg) rotateZ(${(jit * g).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-      cards[i].style.opacity = (1 - ss(k, 0.35, 1)).toFixed(3);
-      // atmospheric depth on white: far pages fade toward the page colour, near pages stay at full colour
-      const depth = (z / Math.max(1, lerp(R, rc, g)) + 1) / 2;
-      shades[i].style.opacity = (0.5 * (1 - depth) * (1 - depth)).toFixed(3);
-    }
-    if (!S.live) return;
-    el.style.setProperty("--a", ss(p, 0.02, 0.14).toFixed(3));
-    el.style.setProperty("--l", ss(p, 0.36, 0.52).toFixed(3));
-    el.style.setProperty("--s", ss(p, 0.54, 0.7).toFixed(3));
-    el.style.setProperty("--t", ss(p, 0.62, 0.76).toFixed(3));
-    el.style.setProperty("--px", tx.toFixed(3)); el.style.setProperty("--py", ty.toFixed(3));
-    el.classList.toggle("past-hero", p > 0.16);
+    geo = { W, H, cw, ch: cw * 980 / 1268, R, rc: S.live ? Math.min(180, H * 0.23) : Math.min(110, H * 0.3) };
   }
 
   function progress() {
@@ -92,76 +42,210 @@ const story = (() => {
     return span > 0 ? c01(-r.top / span) : 1;
   }
 
+  const GA = Math.PI * (3 - Math.sqrt(5));
+  function render() {
+    if (!geo) return;
+    const { cw, ch, R, rc } = geo;
+    const g = S.live ? ss(p, 0.08, 0.36) : 0;      // ring -> cluster
+    const k = S.live ? ss(p, 0.36, 0.54) : 0;      // cluster -> into lens
+    const shouldShowRing = k < 0.995;
+
+    if (shouldShowRing !== ringVisible) {
+      ringVisible = shouldShowRing;
+      ring.style.visibility = ringVisible ? "visible" : "hidden";
+    }
+
+    if (ringVisible) {
+      const tilt = lerp(-TILT + ty * 3.5, -6, g), yaw = tx * 5 * (1 - g);
+      ring.style.transform = `rotateX(${tilt.toFixed(2)}deg) rotateY(${yaw.toFixed(2)}deg)`;
+      const cs = spin * 1.6;
+      const pull = 1 - k * 0.92;
+      const cardOpacity = (1 - ss(k, 0.32, 1)).toFixed(3);
+      const depthDenom = Math.max(1, lerp(R, rc, g));
+      for (let i = 0; i < n; i++) {
+        let a = (i / n) * Math.PI * 2 + spin + (S.live ? p * 1.35 : 0);
+        a = Math.atan2(Math.sin(a), Math.cos(a));
+        const rx = R * Math.sin(a), rz = R * Math.cos(a);
+        let rr = a * 180 / Math.PI - 90;
+        if (Math.cos(rr * Math.PI / 180) < 0) rr += 180;
+        const yv = 1 - 2 * (i + 0.5) / n, rad = Math.sqrt(1 - yv * yv), ph = i * GA + cs;
+        const cx = rc * rad * Math.cos(ph), cy = rc * yv * 0.92, cz = rc * rad * Math.sin(ph);
+        const jit = ((i * 37) % 9) - 4;
+        const x = lerp(rx, cx, g) * pull, y = lerp(0, cy, g) * pull, z = lerp(rz, cz, g) * pull;
+        const rot = lerp(rr, jit * 3, g);
+        const sc = lerp(1, 0.9, g) * lerp(1, 0.25, k);
+        cards[i].style.transform = `translate3d(${(x - cw / 2).toFixed(1)}px, ${(y - ch / 2).toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rot.toFixed(2)}deg) rotateZ(${(jit * g).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        cards[i].style.opacity = cardOpacity;
+        const depth = (z / depthDenom + 1) * 0.5;
+        shades[i].style.opacity = (0.46 * (1 - depth) * (1 - depth)).toFixed(3);
+      }
+    }
+
+    if (!S.live) { S.lensAlpha = 1; return; }
+    const aVal = ss(p, 0.02, 0.16);
+    const lVal = ss(p, 0.36, 0.54);
+    const sVal = ss(p, 0.56, 0.74);
+    const tVal = ss(p, 0.64, 0.80);
+    S.lensAlpha = lVal;
+    if (lVal > 0.02 && window.__ssLensKick) window.__ssLensKick();
+
+    el.style.setProperty("--a", aVal.toFixed(3));
+    el.style.setProperty("--l", lVal.toFixed(3));
+    el.style.setProperty("--s", sVal.toFixed(3));
+    el.style.setProperty("--t", tVal.toFixed(3));
+    el.style.setProperty("--px", tx.toFixed(3));
+    el.style.setProperty("--py", ty.toFixed(3));
+    el.classList.toggle("past-hero", p > 0.18);
+  }
+
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(48, Math.max(4, now - last));
+    last = now;
+    if (S.live) {
+      pTarget = progress();
+      const kDamp = 1 - Math.exp(-dt * 0.015);
+      p += (pTarget - p) * kDamp;
+      if (Math.abs(pTarget - p) < 0.0004) p = pTarget;
+    }
+    if (auto() && ringVisible) spin += dt * 0.00008;
+    const ptrDamp = 1 - Math.exp(-dt * 0.01);
+    tx += (px - tx) * ptrDamp;
+    ty += (py - ty) * ptrDamp;
+    render();
+
+    const stillMoving = (S.live && Math.abs(pTarget - p) >= 0.0004)
+      || (Math.abs(px - tx) + Math.abs(py - ty) > 0.004)
+      || (auto() && ringVisible);
+    if (onScreen && stillMoving && document.visibilityState === "visible") {
+      raf = requestAnimationFrame(frame);
+    }
+  }
+  function kick() { if (!raf && document.visibilityState === "visible") { last = performance.now(); raf = requestAnimationFrame(frame); } }
+
   function mode() {
     const live = !reduce() && innerWidth >= 900 && innerHeight >= 600;
     if (live !== S.live) {
       S.live = live;
       el.classList.toggle("is-live", live);
-      if (!live) { ["--a", "--l", "--s", "--t"].forEach((v) => el.style.removeProperty(v)); el.classList.remove("past-hero"); }
+      if (!live) {
+        ["--a", "--l", "--s", "--t"].forEach((v) => el.style.removeProperty(v));
+        el.classList.remove("past-hero");
+        ringVisible = true;
+        ring.style.visibility = "visible";
+      }
     }
     S.mode = live ? "live" : reduce() ? "still" : "static";
-    measure(); if (S.live) p = progress(); render(); kick();
+    measure();
+    if (S.live) { p = pTarget = progress(); }
+    render();
+    kick();
   }
   S.update = () => kick();
 
-  addEventListener("scroll", () => { if (S.live) kick(); }, { passive: true });
+  addEventListener("scroll", () => { if (S.live && onScreen) kick(); }, { passive: true });
   addEventListener("resize", () => mode());
   mq("(prefers-reduced-motion: reduce)").addEventListener?.("change", mode);
   pin.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || !onScreen) return;
     const r = pin.getBoundingClientRect();
-    px = ((e.clientX - r.left) / r.width - 0.5) * 2; py = ((e.clientY - r.top) / r.height - 0.5) * 2; kick();
+    px = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    py = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    kick();
   });
   pin.addEventListener("pointerleave", () => { px = 0; py = 0; kick(); });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kick(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && onScreen) kick(); });
   new IntersectionObserver((es) => { onScreen = es[0].isIntersecting; if (onScreen) kick(); }).observe(pin);
   mode();
   return S;
 })();
 
-// ---------------------------------------------------------------- tilt + light on page plates
+// ---------------------------------------------------------------- smooth tilt on plates & step cards
 function tilt(el) {
-  if (el.dataset.tiltOn) return; el.dataset.tiltOn = "1";
-  let rx = 0, ry = 0, trx = 0, try_ = 0, raf = 0, hx = 50, hy = 50;
-  const max = +(el.dataset.tilt || 4);
+  if (el.dataset.tiltOn) return;
+  el.dataset.tiltOn = "1";
+  let rx = 0, ry = 0, trx = 0, try_ = 0, raf = 0;
+  const max = +(el.dataset.tilt || 2.8);
   const loop = () => {
-    rx += (trx - rx) * 0.12; ry += (try_ - ry) * 0.12;
-    el.style.setProperty("--rx", rx.toFixed(2) + "deg"); el.style.setProperty("--ry", ry.toFixed(2) + "deg");
-    el.style.setProperty("--hx", hx + "%"); el.style.setProperty("--hy", hy + "%");
-    if (Math.abs(trx - rx) + Math.abs(try_ - ry) > 0.02) raf = requestAnimationFrame(loop); else raf = 0;
+    rx += (trx - rx) * 0.16;
+    ry += (try_ - ry) * 0.16;
+    el.style.setProperty("--rx", rx.toFixed(2) + "deg");
+    el.style.setProperty("--ry", ry.toFixed(2) + "deg");
+    if (Math.abs(trx - rx) + Math.abs(try_ - ry) > 0.02) raf = requestAnimationFrame(loop);
+    else { rx = trx; ry = try_; el.style.setProperty("--rx", rx.toFixed(2) + "deg"); el.style.setProperty("--ry", ry.toFixed(2) + "deg"); raf = 0; }
   };
   el.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse" || reduce() || root.classList.contains("low-power")) return;
-    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    try_ = (x - 0.5) * 2 * max; trx = -(y - 0.5) * 2 * max; hx = Math.round(x * 100); hy = Math.round(y * 100);
-    el.classList.add("lit"); if (!raf) raf = requestAnimationFrame(loop);
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    try_ = (x - 0.5) * 2 * max;
+    trx = -(y - 0.5) * 2 * max;
+    if (!raf) raf = requestAnimationFrame(loop);
   });
-  el.addEventListener("pointerleave", () => { trx = 0; try_ = 0; el.classList.remove("lit"); if (!raf) raf = requestAnimationFrame(loop); });
+  el.addEventListener("pointerleave", () => { trx = 0; try_ = 0; if (!raf) raf = requestAnimationFrame(loop); });
 }
 const tiltScan = () => $$(".plate, .ev-page, .step-btn").forEach(tilt);
 tiltScan();
 new MutationObserver(tiltScan).observe($("#main"), { childList: true, subtree: true });
 
-// ---------------------------------------------------------------- reveals, progress line, active nav
+// ---------------------------------------------------------------- GPU reveals + nav progress + 7-Slide Rail
 (() => {
-  const targets = $$(".section .big-h, .section .sub-h, .steps .step, .bigstage, .evidence, .dstage, .mx-head, .mstage, .defs .def, .cols-2 > *, .limits article, .close-2 > *, .facts .fact, .section .caption");
-  targets.forEach((t, i) => { t.classList.add("reveal"); t.style.setProperty("--d", ((i % 4) * 80) + "ms"); });
-  if (reduce() || !("IntersectionObserver" in window)) targets.forEach((t) => t.classList.add("in"));
-  else {
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+  const targets = $$(".section .slide-meta, .section .big-h, .steps .step, .bigstage, .evidence, .dstage, .mx-head, .mstage, .defs .def, .review-card, .score-box, .limits article, .close-2 > *, .facts .fact");
+  targets.forEach((t, i) => { t.classList.add("reveal"); t.style.setProperty("--d", ((i % 4) * 55) + "ms"); });
+  if (reduce() || !("IntersectionObserver" in window)) {
+    targets.forEach((t) => t.classList.add("in"));
+  } else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -4% 0px", threshold: 0.05 });
     targets.forEach((t) => io.observe(t));
   }
-  const bar = document.createElement("div"); bar.className = "scroll-line"; bar.setAttribute("aria-hidden", "true");
+
+  const bar = document.createElement("div");
+  bar.className = "scroll-line";
+  bar.setAttribute("aria-hidden", "true");
   $(".nav").appendChild(bar);
-  const links = $$(".nav-links a[href^='#']"), secs = links.map((a) => $(a.getAttribute("href"))).filter(Boolean);
+
+  const navLinks = $$(".nav-links a[href^='#']");
+  const navSecs = navLinks.map((a) => $(a.getAttribute("href"))).filter(Boolean);
+
+  // 7-Slide Presentation Rail
+  const slideEls = $$("[data-slide-index]");
+  const dots = $$(".sr-dot");
+  const countEl = $("#sr-count"), prevBtn = $("#sr-prev"), nextBtn = $("#sr-next");
+  let activeIdx = 0;
+
+  const goSlide = (idx) => {
+    const clamped = Math.max(0, Math.min(slideEls.length - 1, idx));
+    const target = slideEls[clamped];
+    if (target) target.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
+  };
+  dots.forEach((d, i) => d.addEventListener("click", () => goSlide(i)));
+  prevBtn?.addEventListener("click", () => goSlide(activeIdx - 1));
+  nextBtn?.addEventListener("click", () => goSlide(activeIdx + 1));
+
   let raf = 0;
   const upd = () => {
     raf = 0;
     const h = document.documentElement.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${h > 0 ? c01(scrollY / h).toFixed(4) : 0})`;
-    let cur = null;
-    for (const s of secs) if (s.getBoundingClientRect().top < innerHeight * 0.35) cur = s;
-    links.forEach((a) => a.classList.toggle("active", !!cur && a.getAttribute("href") === "#" + cur.id));
+
+    let curNav = null;
+    for (const s of navSecs) if (s.getBoundingClientRect().top < innerHeight * 0.36) curNav = s;
+    navLinks.forEach((a) => a.classList.toggle("active", !!curNav && a.getAttribute("href") === "#" + curNav.id));
+
+    let sIdx = 0;
+    for (let i = 0; i < slideEls.length; i++) {
+      if (slideEls[i].getBoundingClientRect().top <= innerHeight * 0.38) sIdx = i;
+    }
+    if (sIdx !== activeIdx || !countEl.dataset.init) {
+      activeIdx = sIdx;
+      countEl.dataset.init = "1";
+      if (countEl) countEl.textContent = `${String(sIdx + 1).padStart(2, "0")} / ${String(slideEls.length).padStart(2, "0")}`;
+      dots.forEach((d, i) => d.classList.toggle("active", i === sIdx));
+      if (prevBtn) prevBtn.disabled = sIdx <= 0;
+      if (nextBtn) nextBtn.disabled = sIdx >= slideEls.length - 1;
+    }
   };
   addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
   upd();

@@ -1,49 +1,50 @@
-/* SilentStates design tokens: light, paper-white, ink-black. One place for colour, type, space, motion. */
+/* SilentStates design tokens: warm archival paper, editorial Newsreader + crisp clinical Inter + JetBrains Mono. */
 :root {
   color-scheme: light;
-  --bg: #ffffff;
+  --bg: #faf9f5;
   --bg-raise: #ffffff;
-  --fill: #ececec;          /* grey panels */
-  --fill-2: #f4f4f3;        /* pills, rows inside panels */
-  --surface: #ffffff;       /* white cards inside grey panels */
-  --surface-2: #f7f7f6;
-  --surface-3: #efefee;
-  --line: rgba(26, 26, 26, 0.08);
-  --line-2: rgba(26, 26, 26, 0.13);
-  --line-3: rgba(26, 26, 26, 0.24);
-  --rule: #e6e6e6;          /* full-bleed section hairlines */
+  --fill: #f0ede6;
+  --fill-2: #f4f2ec;
+  --surface: #ffffff;
+  --surface-2: #f6f4ee;
+  --surface-3: #ece9e0;
+  --line: rgba(20, 20, 19, 0.08);
+  --line-2: rgba(20, 20, 19, 0.14);
+  --line-3: rgba(20, 20, 19, 0.26);
+  --rule: #e6e2d8;
 
-  --text: #1a1a1a;
-  --text-2: #5d6256;
-  --text-3: #8f8a83;
-  --text-inv: #ffffff;
+  --text: #161614;
+  --text-2: #52534d;
+  --text-3: #83817a;
+  --text-inv: #faf9f5;
 
   --paper: #ffffff;
-  --paper-ink: #1d1c19;
+  --paper-ink: #1b1a17;
 
-  /* data roles (light mode, validated: CVD dE 26.6; orange < 3:1 so legend + table view always present) */
-  --data-current: #257de0;
-  --data-late: #f47230;
-  --data-none: #e4e4e2;
-  --data-empty: #f4f4f3;
-  --seq-1: #b6d5f8;
-  --seq-2: #84b9f3;
-  --seq-3: #519ced;
-  --seq-4: #2370cd;
-  --seq-5: #0f4a96;
+  /* data roles (6-digit hex required by lens.js; CVD-safe palette) */
+  --data-current: #1f6fd4;
+  --data-late: #e3672b;
+  --data-none: #e3e0d8;
+  --data-empty: #f3f1eb;
+  --seq-1: #bfd8f7;
+  --seq-2: #8ab9f0;
+  --seq-3: #5298e6;
+  --seq-4: #1f6fd4;
+  --seq-5: #0e468f;
 
-  /* evidence marker: highlighter amber, only for source evidence */
-  --mark: #e8962e;
-  --mark-soft: rgba(232, 150, 46, 0.12);
-  --mark-line: rgba(232, 150, 46, 0.55);
-  --mark-ink: #8a4f00;
+  /* evidence marker: archival highlighter amber */
+  --mark: #d98218;
+  --mark-soft: rgba(217, 130, 24, 0.11);
+  --mark-line: rgba(217, 130, 24, 0.55);
+  --mark-ink: #804804;
 
-  --ok: #2fa36b;
-  --warn: #e8962e;
+  --ok: #1f7a4f;
+  --warn: #d98218;
   --serious: #c2410c;
   --crit: #8a2a20;
 
-  --f-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --f-editorial: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --f-display: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --f-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --f-quote: "Newsreader", "Iowan Old Style", Georgia, serif;
@@ -53,8 +54,8 @@
   --t-md: 0.9375rem;
   --t-lg: 1.0625rem;
   --t-xl: 1.25rem;
-  --fs-h1: clamp(40px, min(4.9vh, 3.4vw), 68px);
-  --fs-h2: clamp(30px, 3.06vw, 46px);
+  --fs-h1: clamp(42px, min(5.4vh, 4.1vw), 68px);
+  --fs-h2: clamp(32px, 3.2vw, 48px);
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 144px;
   --gutter: clamp(16px, 1.667vw, 24px);
@@ -65,11 +66,11 @@
   --r-md: 8px;
   --r-lg: 12px;
 
-  --shadow-pop: 0 1px 2px rgba(0,0,0,0.04), 0 12px 32px -12px rgba(0,0,0,0.18), 0 0 0 1px var(--line);
+  --shadow-pop: 0 1px 2px rgba(20,20,19,0.05), 0 14px 36px -14px rgba(20,20,19,0.18), 0 0 0 1px var(--line);
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
   --dur: 180ms;
-  --maxw: 1312px;
-  --focus: 0 0 0 2px #fff, 0 0 0 4px #257de0;
+  --maxw: 1280px;
+  --focus: 0 0 0 2px #faf9f5, 0 0 0 4px #1f6fd4;
 }
 
 @media (prefers-reduced-motion: reduce) {

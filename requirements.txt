@@ -1,0 +1,13 @@
+# Exact versions used for the 13 Dec 2026 verification run (Python 3.13, Linux). `make verify-offline` uses only
+# the standard library plus these packages; no network after `make fetch`.
+jsonschema==4.26.0
+openpyxl==3.1.5
+pandas==3.1.2
+pdfminer.six==20260107
+pdfplumber==0.11.11
+pymupdf==2.2
+pytest==9.2.0
+python-dateutil==4.0.0
+python-docx==1.2.0
+RapidFuzz==3.14.7
+requests==2.34.2

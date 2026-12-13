@@ -354,7 +354,11 @@ def run_all(root, out_path, numbers_path, outputs, gt_dir, write=True):
     recs = read_holdout_records(root / "eval" / "holdout_scores.jsonl")
     sec += holdout_section(recs)
     if write:
-        Path(out_path).write_text(render(sec))
+        new = render(sec)
+        old_p = Path(out_path)
+        drop_ts = lambda t: "\n".join(l for l in t.splitlines() if not l.startswith("Generated "))  # noqa: E731
+        if not (old_p.exists() and drop_ts(old_p.read_text()) == drop_ts(new)):
+            old_p.write_text(new)  # unchanged apart from the timestamp -> leave the committed file alone
         merge_numbers(numbers_path, updates)
     return rc, updates, sec
 

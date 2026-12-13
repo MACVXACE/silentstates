@@ -1,4 +1,4 @@
-import { esc, fmtInt, fmtDate, STATUS } from "./shared.js";
+import { esc, fmtInt, fmtDate, STATUS } from "./shared.js?v=cinema1\";
 
 const ICON_YES = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_NO = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;

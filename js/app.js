@@ -1,7 +1,7 @@
-import { load, pageImage, SOURCE } from "./data.js";
-import { $, $$, esc, fmtInt, fmtDate, weekLabel, coverLabel, flagInfo, reviewReasons, STATUS, SECTION, tip, toast, copyText, drawMatrix, hitMatrix, CELL_TEXT, BRAND_SVG, FLAGS, shortJur } from "./shared.js";
-import { draftHTML } from "./views.js";
-import { toCSV, toXLSX, download } from "./export.js";
+import { load, pageImage, SOURCE } from "./data.js?v=cinema1\";
+import { $, $$, esc, fmtInt, fmtDate, weekLabel, coverLabel, flagInfo, reviewReasons, STATUS, SECTION, tip, toast, copyText, drawMatrix, hitMatrix, CELL_TEXT, BRAND_SVG, FLAGS, shortJur } from "./shared.js?v=cinema1\";
+import { draftHTML } from "./views.js?v=cinema1\";
+import { toCSV, toXLSX, download } from "./export.js?v=cinema1\";
 
 $$("[data-brand]").forEach((el) => (el.outerHTML = BRAND_SVG));
 

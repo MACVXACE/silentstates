@@ -111,12 +111,8 @@ class Store:
         self.matrix = _read_csv(OUT / "filing_matrix.csv")
         self.errata = _read_csv(OUT / "errata.csv")
         self.outliers = _read_csv(OUT / "interval_outliers.csv")
-        # Optional, read-only: A9 rules pre-fills and the exploratory dated evidence from notes.
+        # Optional, read-only: the A9 rules pre-fills.
         self.forms = {r["row_id"]: r for r in (_read_csv(OUT / "records_717.csv") if (OUT / "records_717.csv").is_file() else [])}
-        self.timeline = {}
-        if (OUT / "timeline_evidence.csv").is_file():
-            for m in _read_csv(OUT / "timeline_evidence.csv"):
-                self.timeline.setdefault(m["row_id"], []).append(m)
         self.numbers = json.loads((OUT / "numbers.json").read_text())
         self.commit = _git("rev-parse", "HEAD")
         dirty = _git("status", "--porcelain", "--", "outputs")
@@ -403,7 +399,7 @@ class Handler(BaseHTTPRequestHandler):
         return name in ("127.0.0.1", "localhost", "::1", "")
 
     def evidence(self, row_id):
-        """A9 pre-fill (if this row has one) + dated evidence from its notes, for the drawer and the 7-1-7 tab."""
+        """A9 rules pre-fill for this row, if it has one (7-1-7 tab)."""
         s = self.store
         form = s.forms.get(row_id)
         f = None
@@ -411,11 +407,7 @@ class Handler(BaseHTTPRequestHandler):
             f = {"method": form["method"], "date_emergence_proxy": form["date_emergence_proxy"],
                  "date_reported_bulletin": form["date_reported_bulletin"],
                  "early_response_actions": json.loads(form["early_response_actions"] or "[]")}
-        tl = [{"date": m["date"], "date_text": m["date_text"], "event_type": m["event_type"], "cue": m["cue"],
-               "year_inferred": m["year_inferred"] == "true", "in_window": m["in_window"] == "true",
-               "quote": m["quote"]} for m in s.timeline.get(row_id, [])]
-        return {"row_id": row_id, "form": f, "timeline": tl,
-                "timeline_status": "exploratory; event types are cue heuristics (eval/ADDENDUM_TIMELINE.md)"}
+        return {"row_id": row_id, "form": f}
 
     def do_GET(self):
         if not self._host_ok():

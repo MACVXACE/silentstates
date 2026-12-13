@@ -153,31 +153,10 @@ async function loadRecords() {
   return S.records;
 }
 async function loadMatrix() { if (!S.matrix) S.matrix = await api("/api/matrix"); return S.matrix; }
-const TL_COLOR = { exposure: "#e24d8b", onset: "#e76624", admission: "#d28e05", sample: "#00a888", result: "#338ced",
-  death: "#dc3c3d", response: "#0aac23", other: "#6f7884" };
 async function loadEvidence(rowId) {
   S.ev = S.ev || new Map();
   if (!S.ev.has(rowId)) S.ev.set(rowId, await api(`/api/evidence?row_id=${encodeURIComponent(rowId)}`));
   return S.ev.get(rowId);
-}
-function quoteMark(quote, dateText, color) {
-  const i = quote.indexOf(dateText);
-  if (i < 0) return esc(quote);
-  return esc(quote.slice(0, i)) + `<span class="hl" style="--hc:${color}">${esc(dateText)}</span>` + esc(quote.slice(i + dateText.length));
-}
-function timelineHTML(ev, r) {
-  const tl = (ev && ev.timeline) || [];
-  if (!tl.length) return '<p class="muted small">No explicit dates in this row\'s notes. (About one row in ten has any.)</p>';
-  const rows = [...tl].sort((a, b) => a.date.localeCompare(b.date));
-  const tbl = [{ date: r.date_start, event_type: "table", label: "Bulletin table: date of start" },
-    { date: r.date_reported, event_type: "table", label: "Bulletin table: date of reporting" }].filter((x) => x.date);
-  const all = rows.map((m) => ({ ...m, label: m.event_type })).concat(tbl).sort((a, b) => a.date.localeCompare(b.date));
-  return `<ol class="timeline" style="margin-top:4px">${all.map((m) => m.event_type === "table"
-      ? `<li><span class="ic" style="background:var(--surface-3)">${icon.dot}</span><div class="t"><span class="mono">${esc(m.date)}</span><span class="sec">table</span></div><div class="d">${esc(m.label)}</div></li>`
-      : `<li><span class="ic" style="background:color-mix(in srgb, ${TL_COLOR[m.event_type] || "#888"} 25%, transparent)">${icon.dot}</span>
-          <div class="t"><span class="mono">${esc(m.date)}${m.year_inferred ? ' <span class="badge" title="year inferred from the bulletin week">year inferred</span>' : ""}${m.in_window ? "" : ' <span class="badge warn" title="outside the bulletin window; check the page">out of window</span>'}</span><span class="sec">${esc(m.event_type)}</span></div>
-          <div class="d">“${quoteMark(m.quote, m.date_text, TL_COLOR[m.event_type] || "#888")}”</div></li>`).join("")}</ol>
-    <p class="small faint" style="margin-top:6px">Every date is quoted verbatim from the notes. Event types come from cue words, an exploratory heuristic that a human spot check is still to measure (eval/ADDENDUM_TIMELINE.md). They are evidence for a reviewer, not 7-1-7 milestones.</p>`;
 }
 async function loadQuality() { if (!S.quality) S.quality = await api("/api/quality"); return S.quality; }
 async function loadBulletins() { if (!S.bulletins) S.bulletins = await api("/api/bulletins"); return S.bulletins; }
@@ -650,14 +629,11 @@ function openRecord(key) {
         : '<p class="muted small">No flags. A clean row should still be checked against its page before you rely on it.</p>'}
       ${blocking.length ? '<p class="small muted" style="margin-top:6px">Blocking flags keep this row out of the headline numbers. It stays in the data.</p>' : ""}</section>
     <section><h4>Comments / action taken (as printed)</h4><div class="actext">${esc(r.action_text) || '<span class="faint">empty</span>'}</div></section>
-    <section><h4>Dated evidence in the notes</h4><div id="dEv">${r.dataset === "corpus" ? '<p class="muted small">Loading…</p>' : timelineHTML(null, r)}</div></section>
     <section><h4>Provenance</h4><dl class="kv"><dt>PDF SHA-256</dt><dd class="mono">${r.pdf_sha256}</dd><dt>Row ID</dt><dd class="mono">${r.row_id}</dd>
       <dt>Produced by</dt><dd>${r.dataset === "corpus" ? `committed <code>outputs/outbreaks.csv</code>${S.summary && S.summary.commit ? ` at commit <code>${S.summary.commit.slice(0, 7)}</code>` : ""}` : "a/parse.py, run in this session"}</dd></dl></section>
     <section style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/review?id=${esc(recKey(r))}">Draft 7-1-7 review</a>
       <button class="btn" id="dJson">${icon.dl}Download JSON</button>
       ${r.dataset === "corpus" ? `<a class="btn ghost" href="#/records?sha=${r.pdf_sha256}">All rows in this bulletin</a>` : ""}</section>`;
-  if (r.dataset === "corpus") loadEvidence(r.row_id).then((ev) => { const el = $("#dEv"); if (el) el.innerHTML = timelineHTML(ev, r); })
-    .catch(() => { const el = $("#dEv"); if (el) el.innerHTML = '<p class="muted small">Evidence not available.</p>'; });
   const img = $("#dPage img");
   if (img) img.onerror = () => { $("#dPage").innerHTML = `<div class="callout">${icon.info}<div>The page image isn't available on this machine.</div></div>`; };
   $("#dClose").onclick = closeDrawer;
@@ -795,7 +771,7 @@ async function viewReview(v, params) {
   v.innerHTML = `
   <div class="page-head"><div><div class="eyebrow">7-1-7 review</div><h1>Draft a 7-1-7 review from a bulletin row</h1>
     <p>A pre-fill for human review. The bulletin gives a start date, a reporting date and free-text actions. Detection and notification dates can't be told apart, so they stay blank. Every action needs a reviewer's decision.</p></div></div>
-  <div class="callout" style="margin-bottom:20px">${icon.info}<div><b>A draft for human review, not the official form.</b> For corpus rows, the A9 rules pre-fill from <code>outputs/records_717.csv</code> is shown when the row has one, with the dated evidence from the notes. Text cues are keyword highlights from the annotation guide's examples, not a classifier. Your choices are saved only in this browser. <b>Don't use this screen to make evaluation labels.</b></div></div>
+  <div class="callout" style="margin-bottom:20px">${icon.info}<div><b>A draft for human review, not the official form.</b> For corpus rows, the A9 rules pre-fill from <code>outputs/records_717.csv</code> is shown when the row has one. Text cues are keyword highlights from the annotation guide's examples, not a classifier. Your choices are saved only in this browser. <b>Don't use this screen to make evaluation labels.</b></div></div>
   <div class="review">
     <div class="picker card card-pad">
       <div class="search">${icon.search}<input class="input" id="pq" placeholder="Find by ID, place or disease" value="${esc(S.review.q)}" aria-label="Find a record"></div>
@@ -852,9 +828,6 @@ async function viewReview(v, params) {
           <div><div style="font-weight:600">${esc(a.name)}</div><div class="cue">${cues[i].length ? "Text cues: " + cues[i].map(esc).join(", ") : "No text cues found"}</div></div>
           <div class="seg" role="group" aria-label="Decision for action ${a.n}">${REVIEW_CHOICES.map(([val, lab]) => `<button type="button" class="v-${val || "none"}" data-act="${a.n}" data-val="${val}" aria-pressed="${(rv.actions[a.n] || "") === val}">${lab}</button>`).join("")}</div></div>`).join("")}</div>
         <hr class="sep">
-        <h3 style="margin-bottom:10px">Dated evidence in the notes</h3>
-        <div id="rvTL">${r.dataset === "corpus" ? '<p class="muted small">Loading…</p>' : timelineHTML(null, r)}</div>
-        <hr class="sep">
         <h3 style="margin-bottom:10px">A9 rules pre-fill (<code>outputs/records_717.csv</code>)</h3>
         <div id="rvA9"><p class="muted small">${r.dataset === "corpus" ? "Loading…" : "Only corpus rows have A9 pre-fills."}</p></div>
         <hr class="sep">
@@ -868,8 +841,7 @@ async function viewReview(v, params) {
         <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost sm" id="rvReset">Discard this draft</button></div>
       </div>`;
     if (r.dataset === "corpus") loadEvidence(r.row_id).then((ev) => {
-      const tl = $("#rvTL", el), a9 = $("#rvA9", el);
-      if (tl) tl.innerHTML = timelineHTML(ev, r);
+      const a9 = $("#rvA9", el);
       if (!a9) return;
       if (!ev.form) { a9.innerHTML = '<p class="muted small">No A9 pre-fill for this row. A9 drafts forms for rows with deaths or a triage disease (STATE.md A9).</p>'; return; }
       a9.innerHTML = `<div class="actions">${ev.form.early_response_actions.map((x, i) => `<div class="act"><span class="no" style="background:${ACTIONS[i] ? ACTIONS[i].color : "#888"}">${i + 1}</span>

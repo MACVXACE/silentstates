@@ -1,10 +1,9 @@
-// High-FPS glass lens holding the real sample matrix (36 jurisdictions x 145 weeks) wrapped onto a sphere.
-// Uses a precomputed spherical LUT so animation frames do zero Math.sqrt / Math.asin / Math.atan2 and zero getComputedStyle().
+// High-FPS luminous dark-mode matrix globe using precomputed spherical LUT (zero per-frame trig/getComputedStyle).
 import { cellFill } from "./shared.js";
 
 const hex = (s) => {
   const m = s.trim().match(/^#?([0-9a-f]{6})$/i);
-  if (!m) return [236, 234, 228];
+  if (!m) return [22, 28, 42];
   const n = parseInt(m[1], 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
@@ -24,20 +23,15 @@ export function lens(ds) {
     const w = cols[ci];
     for (let ri = 0; ri < R; ri++) {
       const f = cellFill(ds.cells.get(w.key + "|" + rows[ri]), w.inSample);
-      const rgb = f === "out" ? [236, 233, 226] : hex(f);
+      const rgb = f === "out" ? [18, 24, 38] : hex(f);
       const idx = ri * C + ci;
       tabR[idx] = rgb[0]; tabG[idx] = rgb[1]; tabB[idx] = rgb[2];
     }
   }
 
-  // Precompute spherical projection LUT once for inside-circle pixels only
   const maxPix = N * N;
-  const pixO = new Int32Array(maxPix);
-  const baseLonC = new Float32Array(maxPix);
-  const riBase = new Int32Array(maxPix);
-  const rowGap = new Uint8Array(maxPix);
-  const litArr = new Float32Array(maxPix);
-  const alphaArr = new Uint8Array(maxPix);
+  const pixO = new Int32Array(maxPix), baseLonC = new Float32Array(maxPix), riBase = new Int32Array(maxPix);
+  const rowGap = new Uint8Array(maxPix), litArr = new Float32Array(maxPix), alphaArr = new Uint8Array(maxPix);
 
   const TILT = -0.32, ct = Math.cos(TILT), st = Math.sin(TILT);
   let count = 0;
@@ -55,9 +49,9 @@ export function lens(ds) {
       pixO[count] = (y * N + x) * 4;
       baseLonC[count] = (((lon / (Math.PI * 2)) % 1 + 1) % 1) * C;
       riBase[count] = ri * C;
-      rowGap[count] = (fr - ri) < 0.12 ? 1 : 0;
-      litArr[count] = 0.62 + 0.38 * z;
-      alphaArr[count] = (255 * (0.35 + 0.65 * z)) | 0;
+      rowGap[count] = (fr - ri) < 0.13 ? 1 : 0;
+      litArr[count] = 0.45 + 0.72 * z;
+      alphaArr[count] = (255 * (0.42 + 0.58 * z)) | 0;
       count++;
     }
   }
@@ -70,14 +64,14 @@ export function lens(ds) {
       if (fc >= C) fc -= C;
       const ci = fc | 0;
       if (rowGap[k] || (fc - ci) < 0.14) {
-        d[o] = 255; d[o + 1] = 255; d[o + 2] = 255; d[o + 3] = 115;
+        d[o] = 10; d[o + 1] = 14; d[o + 2] = 24; d[o + 3] = 175;
         continue;
       }
       const idx = riBase[k] + ci;
-      const lit = litArr[k], lift = (1 - lit) * 102;
-      d[o] = tabR[idx] * lit + lift;
-      d[o + 1] = tabG[idx] * lit + lift;
-      d[o + 2] = tabB[idx] * lit + lift;
+      const lit = litArr[k];
+      d[o] = Math.min(255, tabR[idx] * lit);
+      d[o + 1] = Math.min(255, tabG[idx] * lit);
+      d[o + 2] = Math.min(255, tabB[idx] * lit);
       d[o + 3] = alphaArr[k];
     }
     ctx.putImageData(img, 0, 0);
@@ -94,7 +88,7 @@ export function lens(ds) {
     const alpha = S && S.live ? (S.lensAlpha || 0) : 1;
     if (!visible || alpha <= 0.02 || document.visibilityState !== "visible") return;
     if (t - last >= 33) {
-      offCols = (offCols + 0.22) % C;
+      offCols = (offCols + 0.24) % C;
       draw(offCols);
       last = t;
     }

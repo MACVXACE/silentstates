@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SilentStates · Outbreak bulletins, traced to the page</title>
 <meta name="description" content="SilentStates turns India's weekly IDSP outbreak bulletins into structured records linked to their source page, a jurisdiction-by-week matrix, and draft 7-1-7 forms for human review.">
-<meta name="theme-color" content="#faf9f5">
+<meta name="theme-color" content="#07090e">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/Newsreader-400_600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/Inter-400_700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/InstrumentSerif-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/InstrumentSerif-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/SpaceGrotesk-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/JetBrainsMono-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/tokens.css">
@@ -32,7 +33,7 @@
       <li><a href="#run">Run offline</a></li>
     </ul>
     <div class="nav-cta">
-      <a class="btn btn-primary btn-sm" href="app.html">Open workspace</a>
+      <a class="btn btn-primary btn-sm" href="app.html">Open workspace →</a>
     </div>
     <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12M2 11h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
   </div>
@@ -59,9 +60,10 @@
 </nav>
 
 <main id="main">
-  <!-- SLIDE 01: THE BLIND SPOT (3D orbit -> matrix lens -> thesis) -->
+  <!-- SLIDE 01: 3-BEAT ROTATIONAL 3D STORY -->
   <section class="hero story" id="story" data-slide-index="1" aria-labelledby="hero-title">
     <div class="story-pin" id="story-pin">
+      <div class="story-aura" aria-hidden="true"></div>
       <div class="scene" id="scene" aria-hidden="true">
         <div class="ring" id="ring">
         <div class="card3d"><img src="assets/thumbs/6cb9a7821e4b-p1.jpg" width="360" height="278" alt="" decoding="async"><i class="shade"></i></div>
@@ -103,40 +105,47 @@
         </div>
       </div>
       <div class="hero-copy" id="hero-copy">
-        <p class="hero-note">Slide 01 / 07 · India IDSP Weekly Outbreak Bulletins · 2024–2026</p>
+        <p class="hero-note"><span class="pulse-dot" aria-hidden="true"></span>India · IDSP Weekly Outbreak Bulletins · 2024–2026</p>
         <h1 class="hero-title" id="hero-title">Every outbreak line, <em>traced to its page.</em></h1>
-        <p class="hero-sub">After the headlines fade, India's public national outbreak record lives inside weekly PDF tables. SilentStates turns 145 bulletins into structured, page-linked records and human-reviewable 7-1-7 drafts.</p>
+        <p class="hero-sub">After the headlines fade, India's only national public outbreak record lives inside weekly PDF tables. SilentStates turns 145 bulletins into 7,006 page-linked records and human-reviewable 7-1-7 drafts.</p>
         <div class="cmdbox">
           <span class="cmdbox-k">Verify offline</span>
           <code id="cmd-hero">make verify-offline</code>
-          <button class="cmdbox-b" type="button" data-copy="cmd-hero">Copy <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+          <button class="cmdbox-b" type="button" data-copy="cmd-hero">Copy <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
         </div>
-        <p class="hero-links"><a href="app.html">Open interactive workspace</a><span aria-hidden="true">·</span><a href="#how">Walk the 7-slide story</a><span aria-hidden="true">·</span><a href="https://github.com/MACVXACE/silentstates" rel="noopener" target="_blank">GitHub repository ↗</a></p>
-        <button type="button" class="scroll-cue" data-jump="#how">Scroll to explore story ↓</button>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="app.html">Open interactive workspace →</a>
+          <a class="btn btn-ghost" href="#how">Explore the 7-slide story</a>
+          <a class="btn btn-ghost" href="https://github.com/MACVXACE/silentstates" rel="noopener" target="_blank">GitHub ↗</a>
+        </div>
+        <button type="button" class="scroll-cue" data-jump="#how">Scroll to fold 145 PDFs into one matrix ↓</button>
+      </div>
+      <div class="mid-beat" id="mid-beat" aria-hidden="true">
+        <p><b>36 real bulletin pages</b> collapsing into one structured <b>36 × 145 surveillance matrix</b> — zero silent edits.</p>
       </div>
       <div class="lens-wrap" id="lens-wrap" aria-hidden="true">
         <div class="lens" id="lens"><i class="lens-glow"></i><i class="lens-body"></i><i class="lens-cells"></i><i class="lens-irid"></i><i class="lens-spec"></i></div>
       </div>
       <div class="statement" id="statement">
         <p class="statement-k">Why SilentStates exists</p>
-        <p><b>Every structured row</b> stays tied to its exact published page, so a human can verify the source before anyone cites or acts on it.</p>
+        <p><b>Every structured row</b> stays tied to its exact published page, so a human can verify the source before anyone relies on it.</p>
         <div class="use-pills" aria-label="Primary use cases">
           <span class="use-pill">State surveillance teams</span>
-          <span class="use-pill">Epidemiology &amp; media researchers</span>
+          <span class="use-pill">Public-health researchers</span>
           <span class="use-pill">7-1-7 outbreak reviewers</span>
         </div>
-        <a class="btn btn-primary btn-sm statement-cta" href="#how">Next slide: How the parser works →</a>
+        <a class="btn btn-primary btn-sm statement-cta" href="#how">Next slide: See the pipeline live →</a>
       </div>
     </div>
   </section>
 
-  <!-- CLICKABLE PROOF STRIP -->
+  <!-- CLICKABLE ANIMATED PROOF STRIP -->
   <section class="facts-band" aria-label="Key figures">
     <div class="wrap facts" role="list">
-      <a class="fact" role="listitem" href="#matrix"><span class="fact-top"><span class="fact-n num">145</span><span class="fact-go">Matrix →</span></span><span class="fact-l">weekly IDSP bulletins parsed across 2024–2026</span></a>
-      <a class="fact" role="listitem" href="#evidence"><span class="fact-top"><span class="fact-n num">7,006</span><span class="fact-go">Evidence →</span></span><span class="fact-l">outbreak rows, each anchored to its PDF page</span></a>
-      <a class="fact" role="listitem" href="#drafts"><span class="fact-top"><span class="fact-n num">780</span><span class="fact-go">Drafts →</span></span><span class="fact-l">draft 7-1-7 forms, all marked for human review</span></a>
-      <a class="fact fact-score" role="listitem" href="#limits"><span class="fact-top"><span class="fact-n num">100%</span><span class="fact-go">Proof →</span></span><span class="fact-l">field accuracy on 15 held-out rows (120/120; single annotator)</span></a>
+      <a class="fact glow-card" role="listitem" href="#matrix"><span class="fact-top"><span class="fact-n num" data-count="145">145</span><span class="fact-go">Matrix →</span></span><span class="fact-l">weekly IDSP bulletins parsed across 2024–2026</span></a>
+      <a class="fact glow-card" role="listitem" href="#evidence"><span class="fact-top"><span class="fact-n num" data-count="7006">7,006</span><span class="fact-go">Evidence →</span></span><span class="fact-l">outbreak rows, each anchored to its PDF page</span></a>
+      <a class="fact glow-card" role="listitem" href="#drafts"><span class="fact-top"><span class="fact-n num" data-count="780">780</span><span class="fact-go">Drafts →</span></span><span class="fact-l">draft 7-1-7 forms, all marked for human review</span></a>
+      <a class="fact fact-score glow-card" role="listitem" href="#limits"><span class="fact-top"><span class="fact-n num" data-count="100" data-suffix="%">100%</span><span class="fact-go">Proof →</span></span><span class="fact-l">holdout field accuracy (120/120; single annotator)</span></a>
     </div>
   </section>
 
@@ -145,31 +154,31 @@
     <div class="wrap">
       <div class="slide-meta">
         <span class="slide-kicker"><b>02 / 07</b> The Pipeline</span>
-        <span class="slide-usecase">Use case: Turn multi-page PDF tables into auditable rows without silent fixes</span>
+        <span class="slide-usecase">Turn multi-page PDF tables into auditable rows without silent fixes</span>
       </div>
-      <h2 class="big-h" id="how-h"><span class="dim">From a PDF page to a record you can check,</span><br>one outbreak line at a time</h2>
+      <h2 class="big-h" id="how-h"><span class="dim">From a flat PDF page to a record you can verify,</span><br><em>one outbreak line at a time</em></h2>
       <ol class="steps">
-        <li class="step"><button type="button" class="step-btn" data-go="1">
+        <li class="step"><button type="button" class="step-btn glow-card" data-go="1">
           <span class="step-head"><span class="step-n">STEP 01</span><span class="step-cta">Preview ↓</span></span>
           <span class="step-t">Raw bulletins</span>
           <span class="step-d">One PDF a week from IDSP, 2024–2026, each pinned by its SHA-256 fingerprint.</span>
           <span class="step-stage s1"><span class="fan"><img src="assets/thumbs/7706df3ded43-p1.jpg" alt="" width="360" height="278"><img src="assets/thumbs/7706df3ded43-p2.jpg" alt="" width="360" height="278"><img src="assets/thumbs/7706df3ded43-p3.jpg" alt="" width="360" height="278"></span><span class="pill">2026 · week 3 · 17 pages</span></span>
         </button></li>
-        <li class="step"><button type="button" class="step-btn" data-go="3">
-          <span class="step-head"><span class="step-n">STEP 02</span><span class="step-cta">Inspect fields ↓</span></span>
+        <li class="step"><button type="button" class="step-btn glow-card" data-go="3">
+          <span class="step-head"><span class="step-n">STEP 02</span><span class="step-cta">Trace fields ↓</span></span>
           <span class="step-t">Page-linked rows</span>
           <span class="step-d">Each outbreak line, anchored on its printed ID, keeps its page and its text as printed.</span>
           <span class="step-stage s2"><span class="mini-card"><span class="mc-h">Record <em>page 3</em></span><span class="row"><i></i>Disease<b>Measles</b></span><span class="row"><i></i>Cases · deaths<b>4 · 0</b></span><span class="row"><i></i>Start<b>13 Jan 2026</b></span><span class="row"><i></i>Status<b>Under Control</b></span></span></span>
         </button></li>
-        <li class="step"><button type="button" class="step-btn" data-jump="#matrix">
+        <li class="step"><button type="button" class="step-btn glow-card" data-jump="#matrix">
           <span class="step-head"><span class="step-n">STEP 03</span><span class="step-cta">See matrix →</span></span>
           <span class="step-t">Filing matrix &amp; flag log</span>
           <span class="step-d">Each State or UT, each week: what the bulletin lists. Every repair is logged as a flag.</span>
           <span class="step-stage s3 s4"><span class="queue"><span class="q-node"><b id="q-rows">3,047</b><i>rows</i></span><span class="q-line"></span><span class="q-node q-flag"><b id="q-flag">23</b><i>flagged</i></span></span><span class="legend-mini"><span><i class="lm-c"></i>Clean</span><span><i class="lm-f"></i>Needs review</span></span></span>
         </button></li>
-        <li class="step"><button type="button" class="step-btn" data-jump="#drafts">
+        <li class="step"><button type="button" class="step-btn glow-card" data-jump="#drafts">
           <span class="step-head"><span class="step-n">STEP 04</span><span class="step-cta">See drafts →</span></span>
-          <span class="step-t">7-1-7 human review drafts</span>
+          <span class="step-t">7-1-7 review drafts</span>
           <span class="step-d">Pre-filled forms that quote their evidence verbatim and leave the rest blank for a person.</span>
           <span class="step-stage s4"><span class="mini-card"><span class="mc-h">7-1-7 draft <em><b id="q-drafts">325</b> in sample</em></span><span class="row"><i></i>Detection<b>left blank</b></span><span class="row"><i></i>Notification<b>left blank</b></span><span class="row"><i></i>Actions<b>quoted verbatim</b></span><span class="row"><i></i>Status<b>human review</b></span></span></span>
         </button></li>
@@ -177,13 +186,16 @@
 
       <div class="bigstage" id="walkstage">
         <div class="bigstage-bar">
-          <p class="bs-ask"><span class="bs-k">Interactive trace</span><span class="bs-v">Measles, Papum Pare · 2026 week 3 · page 3</span></p>
+          <div class="bs-left">
+            <p class="bs-ask"><span class="bs-k">Live trace</span><span class="bs-v">Measles, Papum Pare · 2026 W3 · p.3</span></p>
+            <button type="button" class="tour-btn" id="tour-btn" aria-pressed="false">▶ Auto-play 8s trace</button>
+          </div>
           <div class="walk" id="walk">
             <ol class="walk-steps" role="tablist" aria-label="Pipeline steps">
-              <li><button role="tab" id="ws-1" aria-controls="walk-stage" aria-selected="true" data-step="1"><span class="ws-n">01</span><span class="ws-t">Read PDF</span><span class="ws-d">Each week IDSP publishes a PDF listing outbreaks by state and district.</span></button></li>
-              <li><button role="tab" id="ws-2" aria-controls="walk-stage" aria-selected="false" data-step="2" tabindex="-1"><span class="ws-n">02</span><span class="ws-t">Anchor UID</span><span class="ws-d">Rows are anchored on the printed unique ID so cross-page rows stay joined.</span></button></li>
-              <li><button role="tab" id="ws-3" aria-controls="walk-stage" aria-selected="false" data-step="3" tabindex="-1"><span class="ws-n">03</span><span class="ws-t">Structure fields</span><span class="ws-d">Ten printed columns become typed fields with printed values kept beside them.</span></button></li>
-              <li><button role="tab" id="ws-4" aria-controls="walk-stage" aria-selected="false" data-step="4" tabindex="-1"><span class="ws-n">04</span><span class="ws-t">Log flags</span><span class="ws-d">Every repair is logged as a flag; uncertain rows enter the review queue.</span></button></li>
+              <li><button role="tab" id="ws-1" aria-controls="walk-stage" aria-selected="true" data-step="1"><span class="ws-n">01</span><span class="ws-t">Read PDF</span><span class="ws-d">Weekly PDF bulletin from IDSP.</span></button></li>
+              <li><button role="tab" id="ws-2" aria-controls="walk-stage" aria-selected="false" data-step="2" tabindex="-1"><span class="ws-n">02</span><span class="ws-t">Anchor UID</span><span class="ws-d">Row anchored on printed unique ID.</span></button></li>
+              <li><button role="tab" id="ws-3" aria-controls="walk-stage" aria-selected="false" data-step="3" tabindex="-1"><span class="ws-n">03</span><span class="ws-t">Structure fields</span><span class="ws-d">Ten printed columns become typed fields.</span></button></li>
+              <li><button role="tab" id="ws-4" aria-controls="walk-stage" aria-selected="false" data-step="4" tabindex="-1"><span class="ws-n">04</span><span class="ws-t">Log flags</span><span class="ws-d">Repairs logged transparently as flags.</span></button></li>
             </ol>
           </div>
         </div>
@@ -191,47 +203,48 @@
           <figure class="plate" id="plate">
             <div class="paper" id="paper" role="button" tabindex="0" aria-label="Zoom source bulletin page 3">
               <span class="zoom-pill">Click to zoom</span>
+              <span class="scan-beam" id="scan-beam" aria-hidden="true"></span>
               <img src="assets/pages/7706df3ded43-p3.jpg" width="1268" height="980" alt="Page 3 of the IDSP weekly bulletin for 2026 week 3, showing an outbreak table with a measles row from Papum Pare, Arunachal Pradesh." loading="lazy">
               <div class="paper-band" id="paper-band"></div>
               <div class="paper-cols" id="paper-cols"></div>
             </div>
-            <figcaption class="plate-cap"><span class="plate-k">Source page · as published</span><span class="plate-v">24052485791772688905.pdf · p.3</span></figcaption>
+            <figcaption class="plate-cap"><span class="plate-k">Source page · illuminated as published</span><span class="plate-v">24052485791772688905.pdf · p.3</span></figcaption>
           </figure>
           <div class="rec" id="walk-rec" aria-live="polite"></div>
         </div>
       </div>
-      <p class="caption">One real line from the 2026 week 3 bulletin, page 3. Click steps 01–04 (or use arrow keys), click any extracted field in Steps 03–04 to pin its column highlight, or click the page scan to inspect full size. Highlight boxes were positioned for this illustration; the parser records page numbers and printed text, not pixel coordinates.</p>
+      <p class="caption">One real line from the 2026 week 3 bulletin, page 3. Click Auto-play, step through 01–04, click any extracted field to pin its column highlight, or click the page scan to zoom full size. Highlight boxes were positioned for this illustration; the parser records page numbers and printed text, not pixel coordinates.</p>
     </div>
   </section>
 
-  <!-- SLIDE 03: PAGE-LINKED EVIDENCE -->
+  <!-- SLIDE 03: LIGHT-TABLE EVIDENCE -->
   <section class="section" id="evidence" data-slide-index="3" aria-labelledby="ev-h">
     <div class="wrap">
       <div class="slide-meta">
         <span class="slide-kicker"><b>03 / 07</b> Page-Linked Evidence</span>
-        <span class="slide-usecase">Use case: Verify any extracted case count or date directly against the published PDF scan</span>
+        <span class="slide-usecase">Verify any case count or date straight against the published PDF scan</span>
       </div>
-      <h2 class="big-h" id="ev-h">Open any record and see <span class="dim">exactly where it came from</span></h2>
+      <h2 class="big-h" id="ev-h">Open any record and see <em>exactly where it came from</em></h2>
       <div class="evidence" id="evidence-demo">
         <div class="ev-bg" aria-hidden="true"></div>
         <div class="ev-list" role="listbox" aria-label="Sample records" id="ev-list"></div>
         <div class="ev-view" id="ev-view"><div class="ev-empty">Loading records…</div></div>
       </div>
-      <p class="caption">Click any record on the right to switch pages, or click the scan on the left to zoom in. Each record carries the bulletin's SHA-256 fingerprint, page number, and text as printed. Records shown are unverified parser output from the development split.</p>
+      <p class="caption">Select any record on the right to switch pages, or click the scan on the left to inspect full resolution. Each record carries the bulletin's SHA-256 fingerprint, page number, and printed text. Records shown are unverified parser output from the development split.</p>
     </div>
   </section>
 
-  <!-- SLIDE 04: THE FILING MATRIX -->
+  <!-- SLIDE 04: LUMINOUS FILING MATRIX -->
   <section class="section" id="matrix" data-slide-index="4" aria-labelledby="mx-h">
     <div class="wrap">
       <div class="slide-meta">
         <span class="slide-kicker"><b>04 / 07</b> The Filing Matrix</span>
-        <span class="slide-usecase">Use case: Track weekly bulletin coverage across all 36 Indian states &amp; UTs at a glance</span>
+        <span class="slide-usecase">Track weekly bulletin coverage across all 36 Indian states &amp; UTs</span>
       </div>
       <div class="mx-head">
-        <h2 class="big-h" id="mx-h"><span class="dim">Read the matrix for what the bulletin says,</span><br>and no further</h2>
+        <h2 class="big-h" id="mx-h"><span class="dim">Read the matrix for what the bulletin says,</span><br><em>and no further</em></h2>
         <div class="mx-side-copy">
-          <p class="lede">Each cell records what one weekly bulletin lists for one state or union territory. Hover any square to inspect counts, or click an in-sample square to jump straight into its workspace records.</p>
+          <p class="lede">Each illuminated cell records what one weekly bulletin lists for one state or union territory. Hover any square to inspect counts, or click an in-sample cell to jump directly into its workspace records.</p>
           <a class="btn btn-primary" href="app.html#/matrix">Open interactive matrix →</a>
         </div>
       </div>
@@ -261,23 +274,23 @@
         </figure>
       </div>
       <dl class="defs">
-        <div class="def"><dt><i class="sw sw-current"></i>Outbreaks listed</dt><dd>The bulletin lists at least one outbreak for this jurisdiction in that week's section. Darker blue means more listings.</dd></div>
-        <div class="def"><dt><i class="sw sw-late"></i>Late reports only</dt><dd>Only outbreaks from earlier weeks, printed in the bulletin's late-reported section.</dd></div>
-        <div class="def"><dt><i class="sw sw-none"></i>None listed</dt><dd>The bulletin lists no outbreak for this jurisdiction. It does <em>not</em> show that no outbreak occurred, that one went undetected, or that a response fell short. Bulletin headers do not say which places sent a nil report.</dd></div>
-        <div class="def"><dt><i class="sw sw-out"></i>Not in this sample</dt><dd>Weeks held back from this demo so they stay untouched for evaluation. Their data exists; it is not shown here.</dd></div>
+        <div class="def glow-card"><dt><i class="sw sw-current"></i>Outbreaks listed</dt><dd>The bulletin lists at least one outbreak for this jurisdiction in that week's section. Brighter cyan-blue means higher weekly listings.</dd></div>
+        <div class="def glow-card"><dt><i class="sw sw-late"></i>Late reports only</dt><dd>Only outbreaks from earlier weeks, printed in the bulletin's late-reported section.</dd></div>
+        <div class="def glow-card"><dt><i class="sw sw-none"></i>None listed</dt><dd>The bulletin lists no outbreak for this jurisdiction. It does <em>not</em> show that no outbreak occurred, that one went undetected, or that a response fell short. Bulletin headers do not say which places sent a nil report.</dd></div>
+        <div class="def glow-card"><dt><i class="sw sw-out"></i>Not in this sample</dt><dd>Weeks held back from this demo so they stay untouched for evaluation. Their data exists; it is not shown here.</dd></div>
       </dl>
     </div>
   </section>
 
-  <!-- SLIDE 05: 7-1-7 HUMAN REVIEW DRAFTS + REVIEW QUEUE & EXPORTS -->
+  <!-- SLIDE 05: 7-1-7 HUMAN REVIEW DRAFTS + REVIEW/EXPORTS -->
   <section class="section" id="drafts" data-slide-index="5" aria-labelledby="dr-h">
     <div class="wrap">
       <div class="slide-meta">
         <span class="slide-kicker"><b>05 / 07</b> 7-1-7 Human Review &amp; Exports</span>
-        <span class="slide-usecase">Use case: Accelerate WHO 7-1-7 outbreak timeliness reviews without inventing missing dates</span>
+        <span class="slide-usecase">Accelerate WHO 7-1-7 outbreak reviews without inventing missing dates</span>
       </div>
-      <h2 class="big-h" id="dr-h">Draft a 7-1-7 assessment <span class="dim">that waits for a person</span></h2>
-      <p class="slide-lead">For fatal outbreaks and rare, high-consequence diseases, SilentStates pre-fills a draft of the 7-1-7 assessment. Every evidenced early-response action quotes the exact sentence from the bulletin; detection and notification dates stay blank because the PDF cannot separate them.</p>
+      <h2 class="big-h" id="dr-h">Draft a 7-1-7 assessment <em>that waits for a person</em></h2>
+      <p class="slide-lead">For fatal outbreaks and high-consequence diseases, SilentStates pre-fills a 7-1-7 assessment draft. Every evidenced early-response action quotes the exact sentence from the bulletin; detection and notification dates stay intentionally blank because the PDF cannot separate them.</p>
 
       <div class="draft-tabs" id="draft-picker" role="tablist" aria-label="Sample 7-1-7 drafts"></div>
       <div class="dstage">
@@ -285,19 +298,19 @@
       </div>
 
       <div class="review-split" id="review">
-        <div class="review-card">
+        <div class="review-card glow-card">
           <p class="eyebrow">Human review queue</p>
           <h3>Uncertainty is shown, <span class="dim">never hidden.</span></h3>
           <p>A date printed before its own start date, an ID missing its parts, or a row with no section heading becomes a named flag and enters a human review queue instead of being silently guessed.</p>
           <ul class="ticks" id="review-stats"><li>Loading…</li></ul>
           <a class="link-arrow" href="app.html#/review">Open the review queue →</a>
         </div>
-        <div class="review-card">
+        <div class="review-card glow-card">
           <p class="eyebrow">Provenance-preserving exports</p>
           <h3>Every spreadsheet row <span class="dim">carries its source.</span></h3>
-          <p>CSV and Excel (.xlsx) exports keep the record ID, source page URL, and SHA-256 bulletin fingerprint on every single row so downstream analysts can trace any number back to its PDF page.</p>
+          <p>CSV and Excel (.xlsx) exports keep the record ID, source page URL, and SHA-256 bulletin fingerprint on every single row so analysts can trace any figure back to its PDF page.</p>
           <div class="code-wrap">
-            <button type="button" class="code-copy" data-copy="cmd-schema">Copy columns</button>
+            <button type="button" class="code-copy" data-copy="cmd-schema">Copy</button>
             <pre class="code" id="cmd-schema" title="Click to copy columns" aria-label="Export columns"><code><span class="c-k">row_id</span>, uid, state, district, disease, cases, deaths,
 date_start, date_start_printed, date_reported, …,
 <span class="c-m">page</span>, <span class="c-m">page_anchor</span>, <span class="c-m">pdf_sha256</span>, flags, quality</code></pre>
@@ -313,35 +326,44 @@ date_start, date_start_printed, date_reported, …,
     <div class="wrap">
       <div class="slide-meta">
         <span class="slide-kicker"><b>06 / 07</b> Pre-Registered Proof &amp; Limits</span>
-        <span class="slide-usecase">Use case: Inspect frozen holdout scores and explicit boundaries before relying on any output</span>
+        <span class="slide-usecase">Inspect frozen holdout scores and explicit boundaries before relying on any output</span>
       </div>
-      <h2 class="big-h" id="lm-h"><span class="dim">What SilentStates proved once,</span><br>and what it does not claim</h2>
+      <h2 class="big-h" id="lm-h"><span class="dim">What SilentStates proved once,</span><br>and <em>what it does not claim</em></h2>
 
-      <div class="score-strip" aria-label="Frozen holdout evaluation scores">
-        <div class="score-box pass">
-          <span class="score-k">K1 · Field Extraction (Holdout)</span>
+      <div class="proof-grid" id="proof-grid" aria-label="Frozen holdout evaluation scores">
+        <div class="score-box pass glow-card">
+          <span class="score-k">K1 · Field Extraction (15 Held-Out Rows)</span>
           <span class="score-v num">100.0% · 120/120</span>
-          <p class="score-d">Wilson 95% CI <strong>96.9–100.0%</strong> across 15 held-out rows vs. <strong>72.5%</strong> for best pdfplumber baseline. Scored once at <span class="mono">v1.0-freeze</span>.</p>
+          <p class="score-d">Wilson 95% CI <strong>96.9–100.0%</strong>, scored once at <span class="mono">v1.0-freeze</span>.</p>
+          <div class="bars">
+            <div class="bar-row"><span class="bar-lbl"><span>SilentStates (ours)</span><b>100.0%</b></span><span class="bar-track"><i class="bar-fill ok" data-fill="100"></i></span></div>
+            <div class="bar-row"><span class="bar-lbl"><span>pdfplumber default</span><b>72.5%</b></span><span class="bar-track"><i class="bar-fill muted" data-fill="72.5"></i></span></div>
+            <div class="bar-row"><span class="bar-lbl"><span>pdfplumber tuned</span><b>22.5%</b></span><span class="bar-track"><i class="bar-fill dim" data-fill="22.5"></i></span></div>
+          </div>
         </div>
-        <div class="score-box pass">
-          <span class="score-k">K3 · Early-Response Actions</span>
+        <div class="score-box pass glow-card">
+          <span class="score-k">K3 · Early-Response Actions (105 Decisions)</span>
           <span class="score-v num">0.988 macro-F1</span>
-          <p class="score-d">Deterministic text rules (99.1% accuracy) beat an LLM arm (<strong>0.800</strong> macro-F1, $0 cost) by <strong>+0.188 F1</strong> across 105 decisions.</p>
+          <p class="score-d">Deterministic text rules beat the cheap LLM arm by <strong>+0.188 F1</strong> at <strong>$0</strong>.</p>
+          <div class="bars">
+            <div class="bar-row"><span class="bar-lbl"><span>Deterministic rules (99.1% acc)</span><b>0.988 F1</b></span><span class="bar-track"><i class="bar-fill blue" data-fill="98.8"></i></span></div>
+            <div class="bar-row"><span class="bar-lbl"><span>LLM baseline ($0 cost)</span><b>0.800 F1</b></span><span class="bar-track"><i class="bar-fill muted" data-fill="80"></i></span></div>
+          </div>
         </div>
-        <div class="score-box">
-          <span class="score-k">Transparency · Plan B Disclosure</span>
+        <div class="score-box glow-card">
+          <span class="score-k">Audit Disclosure · Plan B</span>
           <span class="score-v">1 annotator</span>
-          <p class="score-d">Single annotator (κ not computed); held-out labels drafted via AI from PDF page screenshots and verified line by line by hand. K2 header extraction unverified.</p>
+          <p class="score-d">Single annotator (κ not computed). Held-out labels were drafted by an AI tool from PDF page screenshots and verified line by line by hand against source PDFs. K2 header extraction is unverified.</p>
         </div>
       </div>
 
       <div class="limits">
-        <article><h3>Accuracy was scored once, on a small set.</h3><p>At the freeze, on 15 held-out rows: 100.0% of 120 field decisions correct (Wilson 95% CI 96.9–100.0%), against 72.5% for the best pdfplumber baseline. Early-response actions: rules macro-F1 0.988 against 0.800 for a cheap LLM, at $0. One annotator, so κ is not computed. The held-out labels were drafted by an AI tool from page screenshots and checked line by line against the PDFs. K2 header extraction is unverified.</p></article>
-        <article><h3>Dates are what the bulletin prints.</h3><p>“Date of start” and “date of reporting” are copied as printed and normalised. They are not verified onset, detection or notification dates.</p></article>
-        <article><h3>Absence is not evidence.</h3><p>A jurisdiction with nothing listed in a public bulletin may have had no outbreak, may have sent a nil report, or may not appear for other reasons. The bulletin alone cannot tell these apart.</p></article>
-        <article><h3>Drafts are not assessments.</h3><p>7-1-7 forms are machine pre-fills. Detection and notification dates are left blank because the bulletin does not state them separately.</p></article>
-        <article><h3>Text-layer PDFs only.</h3><p>The parser reads the PDF's text layer. Scanned pages, OCR and cell-level coordinates are not supported yet.</p></article>
-        <article><h3>This site shows a sample.</h3><p>The demo uses the development split only: 63 bulletins and 3,047 rows. Test and holdout weeks are deliberately not shown.</p></article>
+        <article class="glow-card"><h3>Accuracy was scored once, on a small set.</h3><p>At the freeze, on 15 held-out rows: 100.0% of 120 field decisions correct (Wilson 95% CI 96.9–100.0%), against 72.5% for the best pdfplumber baseline. Early-response actions: rules macro-F1 0.988 against 0.800 for a cheap LLM, at $0. One annotator, so κ is not computed. The held-out labels were drafted by an AI tool from page screenshots and checked line by line against the PDFs. K2 header extraction is unverified.</p></article>
+        <article class="glow-card"><h3>Dates are what the bulletin prints.</h3><p>“Date of start” and “date of reporting” are copied as printed and normalised. They are not verified onset, detection or notification dates.</p></article>
+        <article class="glow-card"><h3>Absence is not evidence.</h3><p>A jurisdiction with nothing listed in a public bulletin may have had no outbreak, may have sent a nil report, or may not appear for other reasons. The bulletin alone cannot tell these apart.</p></article>
+        <article class="glow-card"><h3>Drafts are not assessments.</h3><p>7-1-7 forms are machine pre-fills. Detection and notification dates are left blank because the bulletin does not state them separately.</p></article>
+        <article class="glow-card"><h3>Text-layer PDFs only.</h3><p>The parser reads the PDF's text layer. Scanned pages, OCR and cell-level coordinates are not supported yet.</p></article>
+        <article class="glow-card"><h3>This site shows a sample.</h3><p>The demo uses the development split only: 63 bulletins and 3,047 rows. Test and holdout weeks are deliberately not shown.</p></article>
       </div>
     </div>
   </section>
@@ -351,20 +373,20 @@ date_start, date_start_printed, date_reported, …,
     <div class="wrap">
       <div class="slide-meta">
         <span class="slide-kicker"><b>07 / 07</b> Enter Workspace &amp; Reproduce Offline</span>
-        <span class="slide-usecase">Use case: Search all 3,047 sample rows in your browser or reproduce every check offline</span>
+        <span class="slide-usecase">Search all 3,047 sample rows in your browser or reproduce every check offline</span>
       </div>
       <div class="close-2">
-        <div class="close-a">
+        <div class="close-a glow-card">
           <h2 class="mid-h">Check a record yourself</h2>
-          <p class="muted">You now know the full pipeline, boundaries, and verification bar. Open the workspace to filter records, inspect source pages, work the review queue, and export CSV or Excel with page links intact.</p>
+          <p class="muted">You now have the complete story, verification bar, and limits. Open the workspace to filter all 3,047 sample records, inspect source pages, work the review queue, and export CSV or Excel with page links intact.</p>
           <div class="close-actions">
             <a class="btn btn-primary" href="app.html">Open the workspace →</a>
             <a class="btn btn-ghost" href="https://github.com/MACVXACE/silentstates" rel="noopener" target="_blank">View repository ↗</a>
           </div>
         </div>
-        <div class="close-b">
+        <div class="close-b glow-card">
           <h2 class="mid-h" id="run-h">Run it offline</h2>
-          <p class="muted">No account, no backend server, zero external network calls. Clone the site branch and serve it locally with Python:</p>
+          <p class="muted">No account, no backend server, zero external network calls at runtime. Clone the site branch and serve it locally with Python:</p>
           <div class="cmds">
             <div class="cmdbox"><code id="cmd-0">git clone -b gh-pages --depth 1 https://github.com/MACVXACE/silentstates silentstates-site</code><button class="cmdbox-b" type="button" data-copy="cmd-0">Copy</button></div>
             <div class="cmdbox"><code id="cmd-1">python3 -m http.server 8082 --directory silentstates-site</code><button class="cmdbox-b" type="button" data-copy="cmd-1">Copy</button></div>
@@ -407,7 +429,7 @@ date_start, date_start_printed, date_reported, …,
   </div>
   <div class="footer-base" id="credits"><div>
     <span>Bulletins: Integrated Disease Surveillance Programme, Government of India. Records shown are unverified parser output.</span>
-    <span>Type: Newsreader, Inter, Inter Tight, JetBrains Mono (SIL Open Font License, self-hosted).</span>
+    <span>Type: Instrument Serif, Space Grotesk, JetBrains Mono (SIL Open Font License, self-hosted).</span>
   </div></div>
 </footer>
 

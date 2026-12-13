@@ -125,7 +125,7 @@ function hatchPattern(ctx) {
   if (hatch) return hatch;
   const c = document.createElement("canvas"); c.width = c.height = 6;
   const x = c.getContext("2d");
-  x.strokeStyle = "rgba(26,26,26,0.09)"; x.lineWidth = 1;
+  x.strokeStyle = "rgba(236,240,248,0.12)"; x.lineWidth = 1;
   x.beginPath(); x.moveTo(0, 6); x.lineTo(6, 0); x.stroke();
   hatch = ctx.createPattern(c, "repeat");
   return hatch;
@@ -154,7 +154,7 @@ export function drawMatrix(canvas, o) {
       const f = cellFill(c, w.inSample);
       const x = ci * (o.cw + o.gap), y = ri * (o.ch + o.gap);
       ctx.globalAlpha = o.dim && o.dim(ri, ci, c, w) ? 0.18 : 1;
-      if (f === "out") { ctx.fillStyle = "#fcfcfc"; ctx.fillRect(x, y, o.cw, o.ch); ctx.fillStyle = pat; ctx.fillRect(x, y, o.cw, o.ch); }
+      if (f === "out") { ctx.fillStyle = "#0d121c"; ctx.fillRect(x, y, o.cw, o.ch); ctx.fillStyle = pat; ctx.fillRect(x, y, o.cw, o.ch); }
       else { ctx.fillStyle = f; ctx.fillRect(x, y, o.cw, o.ch); }
     }
   }
@@ -162,11 +162,11 @@ export function drawMatrix(canvas, o) {
   if (o.highlight) {
     const { row, col } = o.highlight, x = col * (o.cw + o.gap), y = row * (o.ch + o.gap);
     if (o.crosshair) {
-      ctx.fillStyle = "rgba(26,26,26,0.05)";
+      ctx.fillStyle = "rgba(59,158,255,0.12)";
       ctx.fillRect(0, y - 0.5, W, o.ch + 1); ctx.fillRect(x - 0.5, 0, o.cw + 1, H);
     }
-    ctx.lineWidth = 2; ctx.strokeStyle = "#ffffff"; ctx.strokeRect(x - 1, y - 1, o.cw + 2, o.ch + 2);
-    ctx.lineWidth = 1.5; ctx.strokeStyle = "#1a1a1a"; ctx.strokeRect(x - 2.25, y - 2.25, o.cw + 4.5, o.ch + 4.5);
+    ctx.lineWidth = 2; ctx.strokeStyle = "#07090e"; ctx.strokeRect(x - 1, y - 1, o.cw + 2, o.ch + 2);
+    ctx.lineWidth = 1.6; ctx.strokeStyle = "#f5a623"; ctx.strokeRect(x - 2.25, y - 2.25, o.cw + 4.5, o.ch + 4.5);
   }
   return { W, H };
 }

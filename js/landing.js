@@ -6,7 +6,6 @@ import { $, $$, esc, fmtInt, fmtDate, weekLabel, coverLabel, flagInfo, reviewRea
 $$("[data-brand]").forEach((el) => (el.outerHTML = BRAND_SVG));
 initNav();
 
-// copy buttons + clickable export schema code
 $$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
   const ok = await copyText($("#" + b.dataset.copy).textContent.trim());
   toast(ok ? "Copied to clipboard" : "Copy failed. Select the text instead.");
@@ -22,23 +21,18 @@ let lbOpener = null;
 function openLightbox(src, caption, opener) {
   if (!lb || !src) return;
   lbOpener = opener || document.activeElement;
-  lbImg.src = src;
-  lbImg.alt = caption;
-  lbCap.textContent = caption;
-  lb.hidden = false;
-  lbClose.focus();
+  lbImg.src = src; lbImg.alt = caption; lbCap.textContent = caption;
+  lb.hidden = false; lbClose.focus();
 }
 function closeLightbox() {
   if (!lb || lb.hidden) return;
-  lb.hidden = true;
-  lbImg.src = "";
-  lbOpener?.focus?.();
+  lb.hidden = true; lbImg.src = ""; lbOpener?.focus?.();
 }
 lbClose?.addEventListener("click", closeLightbox);
 lbScrim?.addEventListener("click", closeLightbox);
 addEventListener("keydown", (e) => { if (e.key === "Escape" && lb && !lb.hidden) closeLightbox(); });
 
-// ---------- Slide 02: walkthrough (works before data loads) ----------
+// ---------- Slide 02: interactive laser-scan walkthrough + 8s Auto-Tour ----------
 const W = 1268, H = 980;
 const BAND = { x: 36, y: 172, w: 1196, h: 388 };
 const COLS = [
@@ -49,10 +43,17 @@ const band = $("#paper-band");
 Object.assign(band.style, { left: pct(BAND.x, W), top: pct(BAND.y, H), width: pct(BAND.w, W), height: pct(BAND.h, H) });
 $("#paper-cols").innerHTML = COLS.map(([k, a, b]) => `<i data-col="${k}" style="left:${pct(a + 2, W)};top:${pct(BAND.y + 2, H)};width:${pct(b - a - 4, W)};height:${pct(BAND.h - 4, H)}"></i>`).join("");
 
-const paperEl = $("#paper");
+const paperEl = $("#paper"), beamEl = $("#scan-beam");
 const openWalkPaper = () => openLightbox("assets/pages/7706df3ded43-p3.jpg", "24052485791772688905.pdf · 2026 week 3 · page 3", paperEl);
 paperEl?.addEventListener("click", openWalkPaper);
 paperEl?.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openWalkPaper(); } });
+
+function pulseScan() {
+  if (!beamEl || reduceMotion()) return;
+  beamEl.classList.remove("sweeping");
+  void beamEl.offsetWidth;
+  beamEl.classList.add("sweeping");
+}
 
 const DEMO = {
   id: "6ca7e9f5d37ed650", uid: "AP/PAP/2026/3/56", state: "Arunachal Pradesh", district: "Papum Pare", disease: "Measles",
@@ -93,7 +94,7 @@ function renderRec(step) {
     const extra = step === 4
       ? `<div class="rec-flags"><div class="rec-flag"><span class="tag tag-flag">${flagInfo("date_split_repaired").label}</span><span>${esc(flagInfo("date_split_repaired").text)}</span></div>
          <div class="rec-flag"><span class="tag tag-ok">Clean</span><span>No blocking flag, so this row stays clean. Click any field above to pin its column highlight on the page scan.</span></div></div>`
-      : `<p class="rec-note">Hover or click any field above to highlight its exact printed column on the page scan.</p>`;
+      : `<p class="rec-note">Hover or click any field above to illuminate its exact printed column on the bulletin scan.</p>`;
     rec.innerHTML = `<div class="fadein"><div class="rec-head"><span class="rec-title">Record <span class="mono faint">${DEMO.id}</span></span><span class="chip">page 3 · current week</span></div><div class="rec-grid">${cells}</div>${extra}</div>`;
     $$(".rf", rec).forEach((b) => {
       b.addEventListener("mouseenter", () => applyColHighlight(b.dataset.col));
@@ -109,25 +110,47 @@ function renderRec(step) {
 }
 
 const tabs = $$(".walk-steps [role=tab]");
-function setStep(n, focus) {
+const tourBtn = $("#tour-btn");
+let tourTimer = 0;
+function stopTour() {
+  if (tourTimer) { clearInterval(tourTimer); tourTimer = 0; }
+  if (tourBtn) { tourBtn.setAttribute("aria-pressed", "false"); tourBtn.textContent = "▶ Auto-play 8s trace"; }
+}
+function setStep(n, focus, sweep = true) {
   const stage = $("#walk-stage");
   stage.dataset.step = n;
   stage.setAttribute("aria-labelledby", "ws-" + n);
   tabs.forEach((t) => { const on = +t.dataset.step === n; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
   renderRec(n);
+  if (sweep && n > 1) pulseScan();
 }
+tourBtn?.addEventListener("click", () => {
+  if (tourTimer) { stopTour(); return; }
+  tourBtn.setAttribute("aria-pressed", "true");
+  tourBtn.textContent = "■ Stop trace";
+  let cur = 1;
+  setStep(1, false, false);
+  tourTimer = setInterval(() => {
+    cur++;
+    if (cur > 4) { stopTour(); return; }
+    setStep(cur, false, true);
+    if (cur === 3) setTimeout(() => { pinnedCol = "disease"; applyColHighlight(null); }, 450);
+  }, 2000);
+});
 tabs.forEach((t) => {
-  t.addEventListener("click", () => setStep(+t.dataset.step));
+  t.addEventListener("click", () => { stopTour(); setStep(+t.dataset.step); });
   t.addEventListener("keydown", (e) => {
     const i = tabs.indexOf(t);
     const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    if (k) { e.preventDefault(); setStep(((i + k + 4) % 4) + 1, true); }
-    if (e.key === "Home") { e.preventDefault(); setStep(1, true); }
-    if (e.key === "End") { e.preventDefault(); setStep(4, true); }
+    if (k) { e.preventDefault(); stopTour(); setStep(((i + k + 4) % 4) + 1, true); }
+    if (e.key === "Home") { e.preventDefault(); stopTour(); setStep(1, true); }
+    if (e.key === "End") { e.preventDefault(); stopTour(); setStep(4, true); }
   });
 });
-setStep(1);
+setStep(1, false, false);
+
 $$("[data-go]").forEach((b) => b.addEventListener("click", () => {
+  stopTour();
   setStep(+b.dataset.go);
   $("#walkstage").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
 }));
@@ -169,8 +192,7 @@ function heroMatrix(ds) {
     $("#hm-years").innerHTML = html;
   };
   years();
-  let hover = null;
-  let upto = cols.length;
+  let hover = null, upto = cols.length;
   const draw = () => drawMatrix(canvas, { ...o, upto, highlight: hover });
   if (reduceMotion()) draw();
   else {
@@ -187,7 +209,7 @@ function heroMatrix(ds) {
     hover = h; draw();
     const w = cols[h.col], j = rows[h.row], c = ds.cells.get(w.key + "|" + j);
     const body = !w.inSample ? `<div class="tip-row">Held back for evaluation</div>`
-      : c ? `<div class="tip-row">${CELL_TEXT[c.cell]}</div><div class="tip-row">Current week <b>${c.nCur}</b></div><div class="tip-row">Late reported <b>${c.nLate}</b></div><div class="tip-row" style="margin-top:4px;color:var(--ink)"><b>Click to open in workspace →</b></div>`
+      : c ? `<div class="tip-row">${CELL_TEXT[c.cell]}</div><div class="tip-row">Current week <b>${c.nCur}</b></div><div class="tip-row">Late reported <b>${c.nLate}</b></div><div class="tip-row" style="margin-top:4px;color:#8cc8ff"><b>Click to open in workspace →</b></div>`
       : `<div class="tip-row">No cell</div>`;
     tip(`<div class="tip-title">${esc(j)}</div><div class="tip-row" style="margin-bottom:6px">${esc(weekLabel(w))} · ${esc(coverLabel(w))}</div>${body}`, e.clientX, e.clientY);
   });
@@ -215,7 +237,7 @@ function evidence(ds) {
     const r = ds.recordsById.get(id), w = ds.weeksByKey.get(r.week), img = pageImage(ds, r);
     const flags = r.flags.map((f) => `<div class="rec-flag"><span class="tag ${flagInfo(f).review ? "tag-flag" : ""}">${esc(flagInfo(f).label)}</span><span>${esc(flagInfo(f).text)}</span></div>`).join("");
     $("#ev-view").innerHTML = `
-      <figure class="ev-page"><span class="ev-chip">${esc(r.disease)} · page ${r.page}</span>${img ? `<div class="ev-obj" role="button" tabindex="0" aria-label="Zoom source page ${r.page}" data-lb-src="${esc(img)}" data-lb-cap="${esc(w.file)} · ${esc(weekLabel(w))} · page ${r.page}"><span class="zoom-pill">Click to zoom</span><img src="${img}" alt="Page ${r.page} of the ${esc(weekLabel(w))} bulletin" width="1268" height="980"></div>` : ""}<figcaption class="plate-cap"><span class="plate-k">Source page · as published</span><span class="plate-v">${esc(w.file)} · p.${r.page}</span></figcaption></figure>
+      <figure class="ev-page"><span class="ev-chip">${esc(r.disease)} · page ${r.page}</span>${img ? `<div class="ev-obj" role="button" tabindex="0" aria-label="Zoom source page ${r.page}" data-lb-src="${esc(img)}" data-lb-cap="${esc(w.file)} · ${esc(weekLabel(w))} · page ${r.page}"><span class="zoom-pill">Click to zoom</span><img src="${img}" alt="Page ${r.page} of the ${esc(weekLabel(w))} bulletin" width="1268" height="980"></div>` : ""}<figcaption class="plate-cap"><span class="plate-k">Source page · illuminated as published</span><span class="plate-v">${esc(w.file)} · p.${r.page}</span></figcaption></figure>
       <div class="ev-detail fadein">
         <div><p class="eyebrow" style="margin:0 0 8px">${esc(weekLabel(w))} · ${SECTION[r.section]}</p><h3>${esc(r.disease)} in ${esc(r.district)}</h3></div>
         <dl class="kv">
@@ -247,7 +269,6 @@ function evidence(ds) {
   if (recs[0]) show(recs[0].id);
 }
 
-// Interactive multi-draft switcher on Slide 05
 function draft(ds) {
   const picker = $("#draft-picker"), host = $("#draft-demo");
   const primary = ds.formsById.get("e42c3d855a49172d");

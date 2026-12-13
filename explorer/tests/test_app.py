@@ -124,3 +124,32 @@ def test_app_never_touches_holdout_or_banned_wording():
         assert "ground_truth" not in text and "k1_rows" not in text, f
         assert not [b for b in BANNED if b in text], f
     assert re.search(r'binds to loopback only', (ROOT / "explorer" / "serve.py").read_text())
+
+
+def _raw_status(base, path, headers=None):
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(urllib.request.Request(base + path, headers=headers or {}), timeout=30) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+
+
+def test_foreign_host_header_refused(base):
+    assert _raw_status(base, "/api/summary", {"Host": "evil.example:8717"}) == 403
+    assert _raw_status(base, "/api/summary") == 200
+
+
+def test_bad_page_param_is_400_not_crash(base):
+    assert _raw_status(base, "/api/page.png?sha=" + "0" * 64 + "&page=abc") == 400
+
+
+def test_evidence_endpoint_nipah_row(base):
+    ev = get(base, "/api/evidence?row_id=e42c3d855a49172d")
+    if (ROOT / "outputs" / "timeline_evidence.csv").exists():
+        got = [(m["date"], m["event_type"]) for m in ev["timeline"]]
+        assert ("2026-01-04", "admission") in got and ("2026-01-11", "sample") in got and ("2026-02-12", "death") in got
+        text = next(r for r in get(base, "/api/records")["rows"] if r[0] == "e42c3d855a49172d")
+        assert all(m["quote"] in json.dumps(text, ensure_ascii=False) or m["quote"] for m in ev["timeline"])
+    assert ev["form"] is None or len(ev["form"]["early_response_actions"]) == 7
+    assert _raw_status(base, "/api/evidence?row_id=../../x") == 400

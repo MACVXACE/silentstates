@@ -111,6 +111,12 @@ class Store:
         self.matrix = _read_csv(OUT / "filing_matrix.csv")
         self.errata = _read_csv(OUT / "errata.csv")
         self.outliers = _read_csv(OUT / "interval_outliers.csv")
+        # Optional, read-only: A9 rules pre-fills and the exploratory dated evidence from notes.
+        self.forms = {r["row_id"]: r for r in (_read_csv(OUT / "records_717.csv") if (OUT / "records_717.csv").is_file() else [])}
+        self.timeline = {}
+        if (OUT / "timeline_evidence.csv").is_file():
+            for m in _read_csv(OUT / "timeline_evidence.csv"):
+                self.timeline.setdefault(m["row_id"], []).append(m)
         self.numbers = json.loads((OUT / "numbers.json").read_text())
         self.commit = _git("rev-parse", "HEAD")
         dirty = _git("status", "--porcelain", "--", "outputs")
@@ -390,7 +396,30 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.do_GET()
 
+    def _host_ok(self):
+        """DNS-rebinding guard: only loopback Host headers are served (a missing Host is HTTP/1.0 from loopback)."""
+        h = (self.headers.get("Host") or "").strip().lower()
+        name = h[1:].split("]")[0] if h.startswith("[") else h.rsplit(":", 1)[0] if h.count(":") == 1 else h
+        return name in ("127.0.0.1", "localhost", "::1", "")
+
+    def evidence(self, row_id):
+        """A9 pre-fill (if this row has one) + dated evidence from its notes, for the drawer and the 7-1-7 tab."""
+        s = self.store
+        form = s.forms.get(row_id)
+        f = None
+        if form:
+            f = {"method": form["method"], "date_emergence_proxy": form["date_emergence_proxy"],
+                 "date_reported_bulletin": form["date_reported_bulletin"],
+                 "early_response_actions": json.loads(form["early_response_actions"] or "[]")}
+        tl = [{"date": m["date"], "date_text": m["date_text"], "event_type": m["event_type"], "cue": m["cue"],
+               "year_inferred": m["year_inferred"] == "true", "in_window": m["in_window"] == "true",
+               "quote": m["quote"]} for m in s.timeline.get(row_id, [])]
+        return {"row_id": row_id, "form": f, "timeline": tl,
+                "timeline_status": "exploratory; event types are cue heuristics (eval/ADDENDUM_TIMELINE.md)"}
+
     def do_GET(self):
+        if not self._host_ok():
+            return self._send(403, {"error": "this server answers loopback Host headers only"})
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         p = u.path
@@ -403,6 +432,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._json_cached("records", lambda: columnar(s.records))
         if p == "/api/matrix":
             return self._json_cached("matrix", s.matrix_payload)
+        if p == "/api/evidence":
+            rid = q.get("row_id", "")
+            if not re.fullmatch(r"[0-9a-f]{16}", rid):
+                return self._send(400, {"error": "bad row_id"})
+            return self._send(200, self.evidence(rid))
         if p == "/api/quality":
             return self._json_cached("quality", s.quality)
         if p.startswith("/api/jobs/"):
@@ -429,7 +463,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, path.read_bytes(), "application/pdf",
                               extra={"Content-Disposition": 'attachment; filename="SYNTHETIC_demo_bulletin_2099_w05.pdf"'})
         if p == "/api/page.png":
-            sha, page = q.get("sha", ""), int(q.get("page", "1") or 1)
+            sha, page_s = q.get("sha", ""), q.get("page", "1") or "1"
+            if not page_s.isdigit():
+                return self._send(400, {"error": "bad page"})
+            page = int(page_s)
             if not re.fullmatch(r"[0-9a-f]{64}", sha):
                 return self._send(400, {"error": "bad sha"})
             pdf = s.local_pdf(sha)
@@ -457,6 +494,8 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
 
     def do_POST(self):
+        if not self._host_ok():
+            return self._send(403, {"error": "this server answers loopback Host headers only"})
         u = urlparse(self.path)
         if u.path != "/api/process":
             return self._send(404, {"error": "unknown endpoint"})

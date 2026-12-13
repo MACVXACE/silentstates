@@ -895,3 +895,38 @@ make eval                                                                       
   (outputs/numbers.json unchanged; K1/K3 keys are filled only by make score-holdout)
 ```
 Next: commit the labels, RESULTS.md and STATE.md → push → `git status --short` empty → `git tag v1.0-freeze` → `make score-holdout` → STOP for Varun's demotion review.
+
+## Holdout scored + post-freeze docs (2026-12-13, Claude in Varun's session; append-only)
+**Varun's attestation (verbatim, added at his request):** "I formally attest that the AI transcriber saw ONLY the 15 PDF page screenshots I
+uploaded and never had access to `outputs/`, `a/`, or any parser rows; I checked the resulting 15 rows line-by-line against the source
+PDFs after `v1.0-code-freeze` locked `8ba478b`."
+
+**First (pre-registered) score**: `make score-holdout` at `v1.0-freeze` = `dc8cc19` (exit 0; "eval: holdout score recorded (first)").
+```
+K1 ours          100.0%  Wilson 95% CI [96.9%, 100.0%]  120/120  unmatched 0
+K1 naive_default  72.5%  [63.9%, 79.7%]                  87/120  unmatched 0
+K1 naive_tuned    22.5%  [16.0%, 30.8%]                  27/120  unmatched 7
+Verdict: PASS: ours >= 0.95 and Wilson lower bound above best baseline upper bound
+Per field (ours): uid, state, district, disease_raw, cases, deaths, date_start, date_reported: each 15/15
+K3 rules macro-F1 0.988 (5/7 actions defined), accuracy 99.1% [94.8%, 99.8%]
+K3 llm   macro-F1 0.800 (6/7 actions defined), accuracy 97.1% [91.9%, 99.0%], cost $0
+K3 verdict: |ΔF1| = 0.188 ≥ 0.05
+IRR: BLOCKED (zainab_irr.csv not labelled; k3_kappa null)   K2 hand check: BLOCKED (0 of 10)
+```
+**Demotion decisions (Varun, HANDOFF rules):** no K1 or K3 demotion. Limitations say "K3: single annotator, κ not computed" (the HANDOFF solo
+wording, not PREREG's κ < 0.6 wording) and "K2: header extraction unverified".
+
+**ANNOTATION_GUIDE line 5 (RESULTS.md disclosure) — deviation from the approved plan:** an appended "Human note (not generated)" in
+`eval/RESULTS.md` would not survive. `eval/eval.py` (frozen) rewrites RESULTS.md whenever its content, ignoring the timestamp, differs
+(`run_all`), so the next `make eval` / `make verify-offline` would delete the note and leave the tree dirty. `eval/` is also in `SCORED_PATHS`.
+The note therefore lives in `docs/RESULTS_HUMAN_NOTE.md`, linked from README §Limitations 4, the README K1 row and AI_USAGE.md.
+
+**Docs:** `docs/README.src.md` and `docs/SCRIPT.src.md` updated with the scored wording and caveats; `make docs`. AI_USAGE.md now carries the
+Plan B solo-fallback record (who labelled what, how, the attestation, Row 11), replacing "in progress at the time of writing".
+
+**Re-score #1 in `eval/holdout_scores.jsonl` is a test artifact, kept as written (the log is append-only).** Running
+`pytest eval/tests` while HEAD was exactly `v1.0-freeze` made `test_holdout_cli_refuses_without_freeze_tag` (frozen test) call the
+scoring CLI, which no longer refuses at the tag. It appended record #1 (12:00 UTC, same commit `dc8cc19`, K1 only, K1 values
+identical to the first record) and then crashed on the test's dummy `--numbers` path, so `numbers.json` was not touched. The headline
+is the FIRST record (11:50 UTC), as `eval.py` specifies. RESULTS.md shows #1 as "Post-freeze re-score #1 (NOT the headline)". The test
+passes again once HEAD is past the tag. P2 for the record: this frozen test is not idempotent if run at the tag commit.

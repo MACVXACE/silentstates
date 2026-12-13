@@ -26,8 +26,8 @@ python explorer/serve.py   # local app on http://127.0.0.1:8717: records with so
 | Filing matrix: 36 × {{n_bulletins}} cells | DONE | `outputs/filing_matrix.csv`, app "Filing matrix" |
 | 7-1-7 drafts: {{n_forms}} forms, detection/notification left blank, actions quoted verbatim | DONE (rules) | `outputs/records_717.csv`, `make forms` |
 | Rules vs cheap LLM on early-response actions (25 split rows, cached) | Predictions DONE; rules macro-F1 {{k3_rules_f1}} ($0), LLM macro-F1 {{k3_llm_f1}} (${{k3_llm_cost}}) | `outputs/ablation.json`, `make ablation` |
-| K1 extraction accuracy on 15 held-out rows vs two pdfplumber baselines | {{k1_ours}} | `eval/PREREG.md`, `ground_truth/SPLIT.md` |
-| K2 page-1 header (automated) | {{k2_header_present_pct}} found, {{k2_consistent_pct}} consistent (hand check in `eval/RESULTS.md`) | `outputs/week_headers.csv` |
+| K1 extraction accuracy on 15 held-out rows vs two pdfplumber baselines | Scored once at `v1.0-freeze`: accuracy {{k1_ours}}, every field decision correct (Wilson 95% CI {{k1_ours_ci}}), vs best baseline {{k1_baseline}}; PREREG §1 verdict PASS. One annotator; labels machine-drafted from page screenshots, verified by hand ([note](docs/RESULTS_HUMAN_NOTE.md)) | `eval/RESULTS.md`, `eval/holdout_scores.jsonl`, `eval/PREREG.md` |
+| K2 page-1 header (automated) | {{k2_header_present_pct}} found, {{k2_consistent_pct}} consistent; **header extraction unverified** (no human check was done) | `outputs/week_headers.csv`, `eval/RESULTS.md` |
 | K4 start→report interval (a proxy, not 7-1-7) | median {{k4_median}} d over {{k4_n}} clean rows | `outputs/numbers.json` |
 | K5 external date check | {{k5_n_events}} date pairs, descriptive | `eval/RESULTS.md` |
 
@@ -72,7 +72,7 @@ One public source ({{n_bulletins}} PDFs), one parser, one official form. The ext
 | Per-jurisdiction filing matrix | 0 found | 36 × {{n_bulletins}} |
 | 7-1-7 pre-fills (human review required) | 0 | {{n_forms}} |
 | Extraction, 15 unseen rows | best pdfplumber baseline {{k1_baseline}} | SilentStates {{k1_ours}} |
-| Early-response actions, 105 blind decisions | rules F1 {{k3_rules_f1}} ($0) | cheap LLM F1 {{k3_llm_f1}} (${{k3_llm_cost}}) |
+| Early-response actions, 105 blind decisions (held-out, scored once) | rules F1 {{k3_rules_f1}} ($0) | cheap LLM F1 {{k3_llm_f1}} (${{k3_llm_cost}}); PREREG §1: a meaningful difference, so we ship rules |
 
 ## One example the table hides (hand-verified card)
 For the West Bengal Nipah row in the 2026 week 3 bulletin, the printed "Date of Start" is 13 Jan 2026. That matches WHO DON593's lab-confirmation date; WHO puts symptom onset in late December 2025 (K5). The row's notes, which continue onto the next PDF page, record separate, dated events. They are shown with their exact text in [`explorer/timeline_card.html`](explorer/timeline_card.html), hand-verified by Varun Bajpai against PDF pages 13–14 ([table row](https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=13), [notes](https://idsp.mohfw.gov.in/WriteReadData/l892s/24052485791772688905.pdf#page=14)) on 2026-12-13.
@@ -99,19 +99,22 @@ python eval/baseline_naive.py                     # needs data/raw: pdfplumber b
 3. `python eval/baseline_naive.py` — both pdfplumber arms on the 25 SPLIT.md PDFs → `outputs/naive_*.csv`.
 4. A human fills `ground_truth/zainab_irr.csv` (blind), `k1_rows.csv`, `k3_actions.csv`, `k2_headers.csv`
    following `ground_truth/ANNOTATION_GUIDE.md`; `python eval/check_gt.py --k3` must exit 0.
+   (Done on 13 Dec under the solo Plan B: Varun labelled `k1_rows.csv` and `k3_actions.csv`; `zainab_irr.csv` and `k2_headers.csv` were not labelled.)
 5. On a clean tree (with A9–A11 outputs and human labels committed), `git tag v1.0-freeze` and run `make score-holdout`
    (refuses if HEAD is not that tag or if any scored input differs from it).
 
-`make verify-offline` is the judge command. Before the freeze it passes with the K1/K3 keys reported as pending; after `make score-holdout`, `make check-numbers` must pass with nothing pending.
+`make verify-offline` is the judge command. The holdout was scored once at `v1.0-freeze` (first record in `eval/holdout_scores.jsonl`, never overwritten), and strict `make check-numbers` passes with nothing pending. `k3_kappa` stays null, and no doc uses it.
 
 ## Limitations
 1. **The bulletin is not IHIP.** "No outbreak listed in the public bulletin" says nothing about what a State/UT sent to IHIP.
 2. **Dates are proxies.** The bulletin gives "date of start" and "date of reporting" only; detection and notification cannot be separated. For the West Bengal Nipah row the bulletin's start date equals WHO's laboratory-confirmation date, while WHO places symptom onset in late December 2025 (`eval/RESULTS.md`, K5). The start→report interval is therefore not a 7-1-7 interval.
 3. **Survivorship.** Only outbreaks that reached the national bulletin are visible.
-4. **Small blinded eval.** 15 held-out rows (120 field decisions, clustered within rows), 105 action decisions, one or two annotators. Wilson intervals assume independent decisions and are therefore optimistic. Disclosure: one sentence of notes text from a likely holdout coordinate (`ec6da44708c58b3d`) was printed during a retired exploratory debugging pass; neither `a/parse.py` nor `a/era_rules.py` was modified afterwards (full log in `STATE.md` and `AI_USAGE.md`).
+4. **Small blinded eval, one annotator.** 15 held-out rows (120 field decisions, clustered within rows) and 105 action decisions, labelled solo by Varun under Plan B. **K3: single annotator, κ not computed.** The labels were machine-drafted by an AI tool from screenshots of the held-out pages, then verified line by line by Varun after the parser was locked at `v1.0-code-freeze` ([human note](docs/RESULTS_HUMAN_NOTE.md)). Wilson intervals assume independent decisions and are therefore optimistic. Disclosure: one sentence of notes text from a likely holdout coordinate (`ec6da44708c58b3d`) was printed during a retired exploratory debugging pass; neither `a/parse.py` nor `a/era_rules.py` was modified afterwards (full log in `STATE.md` and `AI_USAGE.md`).
 5. **A real error we keep:** Kurnool `AP/KUR/2025/38/1735` shows a {{kurnool_interval_days}}-day start→report gap ([bulletin page](https://idsp.mohfw.gov.in/WriteReadData/l892s/805895871763230500.pdf#page=3)); it is kept, flagged, listed in `outputs/interval_outliers.csv`, and excluded from headline numbers.
 6. **Disease names are as printed.** `disease_raw` is not normalised (spellings vary), so filter by disease with care.
 7. **Rows are listings.** The same outbreak ID can be listed more than once (a follow-up); listings are not de-duplicated.
 8. **Printed UIDs can disagree with the printed State and District.** Some UIDs carry another State's prefix (e.g. `WB/UDU/…` printed beside Karnataka / Udupi), and in one bulletin the UID column is shifted by one row against the other columns from page 5 on ([2025 week 20, page 5](https://idsp.mohfw.gov.in/WriteReadData/l892s/46878165591752552468.pdf#page=5)). SilentStates takes the state from the State column as printed and does not repair UIDs, so such rows keep the printed UID.
+
+9. **K2: header extraction unverified.** The page-1 header counts are automated, and no human check of them was done.
 
 How AI was used: [`AI_USAGE.md`](AI_USAGE.md).

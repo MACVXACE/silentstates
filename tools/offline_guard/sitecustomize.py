@@ -1,8 +1,10 @@
 """SilentStates offline guard.
 
 Loaded automatically at interpreter start when tools/offline_guard is on PYTHONPATH (the Makefile's OFF prefix).
-When SILENTSTATES_OFFLINE=1, every socket.connect / connect_ex raises OfflineGuardError, so no offline target can
-touch the network. Any sitecustomize this file shadows (e.g. Homebrew's) is still executed first.
+When SILENTSTATES_OFFLINE=1, every non-loopback socket.connect / connect_ex and every non-loopback name lookup
+(socket.getaddrinfo) raises OfflineGuardError. Loopback (localhost, 127.0.0.0/8, ::1) and Unix sockets stay allowed,
+so the local explorer server and its tests work under the guard. Any sitecustomize this file shadows (e.g. Homebrew's)
+is still executed first.
 """
 import os
 import sys
@@ -23,38 +25,57 @@ def _run_shadowed_sitecustomize():
 _run_shadowed_sitecustomize()
 
 if os.environ.get("SILENTSTATES_OFFLINE") == "1":
-    import socket as _sock
+    import ipaddress
+    import socket
 
-    class OfflineGuardError(RuntimeError):
-        """Raised when network access is attempted while SILENTSTATES_OFFLINE=1."""
+    # A loopback HTTP(S) proxy would otherwise tunnel traffic out through an allowed loopback connect.
+    # Drop every proxy setting so clients connect directly, which the name-lookup guard below then blocks.
+    for _var in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "FTP_PROXY", "WS_PROXY", "WSS_PROXY"):
+        os.environ.pop(_var, None)
+        os.environ.pop(_var.lower(), None)
 
-    _LOOPBACK = {None, "", "localhost", "127.0.0.1", "::1"}
-    _orig_connect = _sock.socket.connect
-    _orig_connect_ex = _sock.socket.connect_ex
-    _orig_getaddrinfo = _sock.getaddrinfo
+    class OfflineGuardError(ConnectionError):
+        pass
 
-    def _is_loopback(addr):
-        host = addr[0] if isinstance(addr, (tuple, list)) and len(addr) > 0 else addr
+    _LOOPBACK_NAMES = {None, "", "localhost", "localhost.localdomain", "ip6-localhost", "ip6-loopback"}
+
+    def _is_loopback_host(host):
         if isinstance(host, bytes):
-            host = host.decode("utf-8", errors="ignore")
-        return host in _LOOPBACK
+            host = host.decode("ascii", "ignore")
+        if host in _LOOPBACK_NAMES:
+            return True
+        try:
+            return ipaddress.ip_address(str(host).split("%", 1)[0]).is_loopback
+        except ValueError:
+            return False
+
+    def _is_allowed(sock, address):
+        if getattr(socket, "AF_UNIX", None) is not None and sock.family == socket.AF_UNIX:
+            return True
+        if isinstance(address, tuple) and address:
+            return _is_loopback_host(address[0])
+        return False
+
+    _orig_connect = socket.socket.connect
+    _orig_connect_ex = socket.socket.connect_ex
+    _orig_getaddrinfo = socket.getaddrinfo
 
     def _guarded_connect(self, address, *args, **kwargs):
-        if _is_loopback(address):
-            return _orig_connect(self, address, *args, **kwargs)
-        raise OfflineGuardError(f"SILENTSTATES_OFFLINE=1: network access blocked (connect to {address!r})")
+        if not _is_allowed(self, address):
+            raise OfflineGuardError(f"SILENTSTATES_OFFLINE=1: network access blocked (connect to {address!r})")
+        return _orig_connect(self, address, *args, **kwargs)
 
     def _guarded_connect_ex(self, address, *args, **kwargs):
-        if _is_loopback(address):
-            return _orig_connect_ex(self, address, *args, **kwargs)
-        raise OfflineGuardError(f"SILENTSTATES_OFFLINE=1: network access blocked (connect_ex to {address!r})")
+        if not _is_allowed(self, address):
+            raise OfflineGuardError(f"SILENTSTATES_OFFLINE=1: network access blocked (connect_ex to {address!r})")
+        return _orig_connect_ex(self, address, *args, **kwargs)
 
     def _guarded_getaddrinfo(host, *args, **kwargs):
-        h = host.decode("utf-8", errors="ignore") if isinstance(host, bytes) else host
-        if h not in _LOOPBACK:
-            raise OfflineGuardError(f"SILENTSTATES_OFFLINE=1: network access blocked (resolve {h!r})")
+        if not _is_loopback_host(host):
+            raise OfflineGuardError(f"SILENTSTATES_OFFLINE=1: network access blocked (lookup of {host!r})")
         return _orig_getaddrinfo(host, *args, **kwargs)
 
-    _sock.socket.connect = _guarded_connect
-    _sock.socket.connect_ex = _guarded_connect_ex
-    _sock.getaddrinfo = _guarded_getaddrinfo
+    socket.socket.connect = _guarded_connect
+    socket.socket.connect_ex = _guarded_connect_ex
+    socket.getaddrinfo = _guarded_getaddrinfo
+    socket.OfflineGuardError = OfflineGuardError

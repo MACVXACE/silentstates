@@ -32,3 +32,8 @@ Parses India's public IDSP weekly outbreak PDFs (2024–26) into page-linked row
 - **Required phrasing:** "had no filing in India's only public national outbreak bulletin". Empty matrix cells = "no outbreak listed".
 - Never add the header-derived count to the matrix-derived count.
 - IHIP completeness (78.31% S / 82.01% P / 83.40% L) is published by NCDC; never claim no completeness data exists.
+
+## Added 13 Dec
+- `exploratory/` (dated evidence from notes) and `docs/*.src.md` are shared integration paths, not scored inputs.
+- Edit `docs/README.src.md` and `docs/SCRIPT.src.md`, never `README.md` or `demo/SCRIPT.md` directly. Then run `make docs`.
+- `exploratory/timeline_spotcheck.csv` is filled by a person only. No agent writes `date_correct` or `type_correct`.

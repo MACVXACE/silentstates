@@ -39,3 +39,17 @@ which `a/`, `scripts/`, `tests/` files were AI-drafted, LLM-arm cost). Nothing b
 
 ## Cost
 Lane B agent session: not metered in the repository. LLM arm: not run (USD 0 so far).
+
+## Integration pass, 13 Dec 2026 (Claude, working in Varun's repo with his approval)
+- **What the AI wrote:**
+  - the offline-guard hardening and its tests;
+  - `exploratory/timeline.py` and `spotcheck.py` with tests;
+  - the app's evidence endpoint and views, the Host check;
+  - `scripts/render_docs.py`, `docs/*.src.md`, `eval/REPRODUCE.md`, `eval/ADDENDUM_TIMELINE.md`.
+- **What was checked by running it:**
+  - every test suite;
+  - `make verify-offline`;
+  - a full re-parse diffed byte for byte against the committed outputs;
+  - a headless-browser render of the app.
+- **What no AI did:** no AI labelled any ground truth or looked at the held-out pages. The timeline spot check must be done by a person.
+- **The timeline feature is deterministic.** It uses no model. Event types are cue heuristics and are reported as unmeasured until the spot check.

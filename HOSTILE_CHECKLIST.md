@@ -15,3 +15,6 @@
 13. PRIOR_ART_AUDIT.md has ≥ 12 logged searches with dates; README §02 names all 13 items.
 14. AI_USAGE.md names tools, models, which files AI drafted, what humans verified, and the LLM cost.
 15. The video is 2:00–3:00, shows the live tool, says "After the headlines." in the first 3 s, and names the other people working on this. Repo is public and the URL opens logged-out.
+
+16. `make docs-check` is OK, and `grep -c "{{" README.md demo/SCRIPT.md` gives 0 and 0.
+17. If the timeline spot check has not passed, the README claims only detection coverage. The "emergence before start" line still reads as a candidate.

@@ -710,3 +710,30 @@ demo-offline 0 · make check-numbers 2 (11 pending by design; 0 errors; `--allow
 - `deaths_unparsed` is not in the BLOCKING set, so such a row would count as clean (0 occur today).
 - Repeated UID listings are not deduplicated (see observations); decide whether K4b / matrix should count listings
   or outbreaks, and say which in README.
+
+## Integration pass (2026-12-13, 09:00–10:30 IST; branch `integrate/freeze-candidate`; AI-assisted, reviewed by Varun)
+### Done (with evidence)
+- **Offline guard.** Loopback allowed; non-loopback `connect`/`connect_ex`/`getaddrinfo` blocked; proxy env vars dropped
+  so a loopback proxy cannot tunnel out (this leak was reproduced, then closed). 9 subprocess tests.
+- **K3 interface.** `eval.py --k3-rules` defaults to `outputs/records_717_rules.csv`, the same file `score-holdout` uses
+  (`records_717.csv` lacks 20 of the 25 split rows; the 5 shared rows predict identically).
+- **Reproduction on a second machine** (`eval/REPRODUCE.md`). 145/145 PDF hashes match; `make test-golden` 32 passed on the
+  real PDFs; a full re-parse reproduces `outbreaks.csv`, `week_headers.csv`, `filing_matrix.csv`, `errata.csv` and
+  `interval_outliers.csv` byte for byte.
+- **Exploratory dated evidence** (`exploratory/timeline.py`, `eval/ADDENDUM_TIMELINE.md`, `tests/exploratory`, 18 tests).
+  Every explicit date in the notes, with event type and verbatim sentence: 1,268 in-window mentions in 756 rows.
+  Spot-check sheet drawn BEFORE any human look: `exploratory/timeline_spotcheck.csv`, seed 20261213, 40 items, split and
+  golden rows excluded, sha256 66e750401d6b1aee5c2ce4844f5a4e545f08c4f12bffd56ff2141afcd7a12805.
+- **K5 resolved.** The WB Nipah bulletin row's notes say "The female patient died on 12.02.2026". That is after WHO's
+  21 Jan status, so the bulletin's 1 death does not contradict WHO DON593.
+- **App.** `/api/evidence` (A9 pre-fill + dated evidence) is shown in the record drawer and the 7-1-7 tab; loopback-only
+  Host check (403 otherwise); bad `page=` gives 400. 10 app tests. Headless-Chrome check: 0 console errors, 0 external
+  requests.
+- **Docs.** `README.md` and `demo/SCRIPT.md` are rendered from `docs/*.src.md` + `numbers.json` (`make docs`); null keys
+  render as "pending" in words. `requirements.txt` pinned. `make verify-offline` exit 0 (pre-freeze, pending allowed).
+
+### Still open (humans)
+1. Labels: `k1_rows.csv` 0/15, `k3_actions.csv` 0/15, `zainab_irr.csv` 0/10, K2 hand check 0/10.
+2. Timeline spot check: 40 text-only items in `exploratory/timeline_spotcheck.csv` (about 15 min), then `python -m exploratory.spotcheck score`.
+3. `[VERIFY]` items in README §02, the PMO sentence, `[SNAPSHOT URL]`, and the Telangana re-check on submit day.
+4. Freeze: no `a/`, `scripts/` or `tools/` commit after the label commit; tag → `make score-holdout` → `make docs check-numbers`.
